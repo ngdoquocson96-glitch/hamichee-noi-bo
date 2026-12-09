@@ -1129,9 +1129,9 @@ function renderBar(){
   }
 }
 /* ---------- nhạc nền (Gemini) ---------- */
-const BGM = new Audio('assets/thi/nhac.mp3'); BGM.loop = true; BGM.volume = 0.32; BGM.preload = 'none';
+const BGM = new Audio('assets/thi/nhac.mp3'); BGM.loop = true; BGM.volume = 1; BGM.preload = 'none';
 function bgmRoute(){ // iOS bỏ qua .volume → chỉnh âm lượng qua WebAudio
-  if (!AC || BGM._g) return; try { const src = AC.createMediaElementSource(BGM), g = AC.createGain(); g.gain.value = 0.32; src.connect(g).connect(AC.destination); BGM._g = g; BGM.volume = 1; } catch(e){ BGM._g = true; }
+  if (!AC || BGM._g) return; try { const src = AC.createMediaElementSource(BGM), g = AC.createGain(); g.gain.value = 1; src.connect(g).connect(AC.destination); BGM._g = g; BGM.volume = 1; } catch(e){ BGM._g = true; }
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch(e){}
 }
 addEventListener('pagehide', () => { try { BGM.pause(); } catch(e){} });
