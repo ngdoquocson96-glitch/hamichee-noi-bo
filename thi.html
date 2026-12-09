@@ -67,7 +67,7 @@
   .mini{ background:#eef1fb; border:2px solid var(--navy2); border-radius:10px; padding:6px 12px; font-weight:800; font-size:14px; align-self:flex-start; }
 
   /* ---------- Panels (menu kiểu game) ---------- */
-  #panel{ position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:calc(12px + env(safe-area-inset-top)) 10px calc(70px + env(safe-area-inset-bottom)); background:rgba(10,14,30,.35); }
+  #panel{ position:fixed; inset:0; z-index:27; display:flex; align-items:center; justify-content:center; padding:calc(12px + env(safe-area-inset-top)) 10px calc(70px + env(safe-area-inset-bottom)); background:rgba(10,14,30,.35); }
   #panel.title{ background:#7cc47a url(assets/thi/bia.webp) center top / cover no-repeat; align-items:flex-end; }
   #panel.title::before{ content:'Ca Làm Hami'; position:absolute; top:calc(22px + env(safe-area-inset-top)); left:0; right:0; text-align:center; font-size:40px; font-weight:900; color:#fff; letter-spacing:1px; text-shadow:0 4px 0 #00542b, 0 0 14px rgba(0,0,0,.25); }
   #panel.title::after{ content:'HAMICHEE · HỌC & THI'; position:absolute; top:calc(76px + env(safe-area-inset-top)); left:0; right:0; text-align:center; font-size:14px; font-weight:900; letter-spacing:3px; color:#ffcc4e; text-shadow:0 2px 0 #1d2440; }
@@ -134,6 +134,50 @@
   @keyframes fall{ to{ transform:translateY(110vh) rotate(720deg); } }
   #loading{ position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:#7cc47a; font-weight:900; color:var(--navy); font-size:18px; }
   @media (min-width:700px){ #dlg-text{ font-size:17.5px; } .ch{ font-size:16px; } }
+  /* ---------- Quầy pha chế ---------- */
+  #mk{ position:fixed; left:6px; right:6px; bottom:calc(60px + env(safe-area-inset-bottom)); z-index:9; max-width:720px; margin:0 auto; padding:10px; display:flex; flex-direction:column; gap:7px; max-height:70vh; }
+  .mk-top{ display:flex; gap:8px; align-items:flex-start; }
+  #mk-ticket{ background:#fffbea; border:2px dashed #e0b23a; border-radius:10px; padding:6px 9px; font-size:14px; line-height:1.35; flex:1; }
+  #mk-ticket .w{ font-weight:900; } #mk-ticket .w.in{ color:#0a7a45; } #mk-ticket .w.out{ color:#c2410c; }
+  #mk-kpi{ font-weight:900; color:var(--navy); margin-left:4px; } #mk-kpi.late{ color:#d93a3a; }
+  .mk-tb{ display:flex; flex-direction:column; gap:4px; } .mk-tb .mini{ padding:5px 9px; font-size:12.5px; }
+  #mk-rc{ background:#f3fbf6; border:2px solid #1f9d57; border-radius:10px; padding:6px 10px; font-size:13.5px; max-height:24vh; overflow:auto; line-height:1.4; }
+  #mk-rc ol{ margin:4px 0; padding-left:20px; } #mk-rc .rule{ font-weight:700; color:#7a5200; }
+  #mk-ves{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; flex:none; }
+  #mk-ves button{ flex:none; border:2px solid var(--navy2); border-radius:10px; background:#fff; padding:6px 9px; font-weight:800; font-size:13px; }
+  #mk-ves button.on{ background:var(--yellow); } #mk-ves i{ font-style:normal; background:#1f9d57; color:#fff; border-radius:6px; padding:0 4px; font-size:10px; vertical-align:middle; }
+  #mk-ves.flash{ animation:shake .4s; }
+  #mk-tabs{ display:flex; gap:5px; overflow-x:auto; flex:none; }
+  #mk-tabs button{ flex:none; border:none; border-radius:999px; padding:5px 10px; font-weight:800; font-size:12.5px; background:#eef1fb; color:var(--navy2); }
+  #mk-tabs button.on{ background:var(--navy2); color:#fff; }
+  #mk-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:6px; overflow-y:auto; min-height:70px; max-height:27vh; padding:2px; }
+  #mk-shelf button{ display:flex; flex-direction:column; align-items:center; gap:2px; border:2px solid #c9d3ee; border-radius:10px; background:#fff; padding:6px 3px; font-size:12px; font-weight:700; line-height:1.2; box-shadow:0 2px 0 #c9d3ee; }
+  #mk-shelf button:active{ transform:translateY(2px); box-shadow:none; }
+  i.em{ font-style:normal; font-size:22px; } i.sw{ display:inline-block; width:22px; height:22px; border-radius:6px; border:2px solid rgba(0,0,0,.2); flex:none; }
+  .mk-cup{ font-size:13px; flex:none; } #mk-added{ display:flex; gap:5px; overflow-x:auto; margin-top:3px; }
+  #mk-added span{ flex:none; background:#eef7ff; border-radius:8px; padding:3px 7px; font-weight:700; } #mk-added .e{ background:none; color:#8a8fa3; font-weight:600; }
+  .mk-act{ display:grid; grid-template-columns:1fr 1.4fr; gap:8px; flex:none; } .mk-act .btn{ margin:0; padding:10px; font-size:15.5px; }
+  #kp{ position:fixed; inset:0; z-index:26; background:rgba(10,14,30,.45); display:flex; align-items:flex-end; justify-content:center; padding:10px 10px calc(66px + env(safe-area-inset-bottom)); }
+  #kp .box{ width:100%; max-width:420px; padding:12px; }
+  #kp-name{ font-weight:900; font-size:16px; display:flex; align-items:center; gap:6px; }
+  .kp-disp{ display:flex; align-items:baseline; justify-content:center; gap:8px; background:#f2f4fb; border-radius:12px; padding:6px; margin:8px 0; }
+  #kp-val{ font-size:30px; font-weight:900; } #kp-unit{ font-size:18px; font-weight:800; color:var(--green); } #kp-unit.none{ color:#d93a3a; }
+  #kp-units{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+  #kp-units button{ border:2px solid var(--navy2); border-radius:8px; background:#fff; padding:4px 9px; font-weight:800; font-size:13.5px; } #kp-units button.on{ background:var(--green); color:#fff; }
+  #kp-keys{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  #kp-keys button{ border:2px solid var(--navy2); border-radius:10px; background:#fff; padding:9px 0; font-size:19px; font-weight:900; box-shadow:0 2px 0 var(--navy2); }
+  #kp-keys button:active{ transform:translateY(2px); box-shadow:none; } #kp-keys .z2{ grid-column:span 2; } #kp-keys .fill{ font-size:16px; background:#eafaf0; } #kp-hint{ font-size:13px; color:#0a7a45; font-weight:700; }
+  .kp-act{ display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:8px; } .kp-act .btn{ margin:0; padding:10px; }
+  #ck{ position:fixed; inset:0; z-index:26; background:rgba(10,14,30,.45); display:flex; align-items:flex-end; justify-content:center; padding:10px 10px calc(66px + env(safe-area-inset-bottom)); }
+  #ck .box{ width:100%; max-width:420px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  #ck-h{ font-weight:900; font-size:16px; } #ck-sub{ font-size:13px; color:#5b6280; margin-top:-4px; }
+  #ck-list{ display:flex; flex-direction:column; gap:6px; }
+  #ck-list button{ display:flex; gap:9px; align-items:center; width:100%; text-align:left; border:2px solid #c9d3ee; border-radius:10px; background:#fff; padding:10px; font-weight:700; font-size:14.5px; }
+  #ck-list button.warn{ border-color:#e0952b; background:#fff6e6; }
+  #ck-list button.on{ border-color:#1f9d57; background:#eafaf0; }
+  #ck-list .b{ flex:none; width:24px; height:24px; border-radius:7px; border:2px solid #1f9d57; display:inline-flex; align-items:center; justify-content:center; font-weight:900; color:#1f9d57; }
+  #ck-ok[disabled]{ opacity:.45; }
+  .shift{ text-align:left !important; padding:10px 12px !important; line-height:1.55; font-size:14.5px; }
 </style>
 </head>
 <body>
@@ -153,6 +197,29 @@
   <div id="choices"></div>
   <div class="box" id="dlg-box"><img id="dlg-face" class="hidden" alt=""><div id="dlg-name"></div><div id="dlg-text"></div><div id="dlg-next" class="hidden">▼</div></div>
 </div>
+
+<div id="mk" class="box hidden">
+  <div class="mk-top"><div id="mk-ticket"></div><div class="mk-tb"><button id="mk-recipe" class="mini">📖 Công thức</button><button id="mk-hide" class="mini">▾ Ẩn</button></div></div>
+  <div id="mk-rc" class="hidden"></div>
+  <div id="mk-ves"></div>
+  <div id="mk-tabs"></div>
+  <div id="mk-shelf"></div>
+  <div class="mk-cup"><b>🥤 Trong ly (theo thứ tự):</b><div id="mk-added"></div></div>
+  <div class="mk-act"><button id="mk-undo" class="btn w">↩ Bỏ cái cuối</button><button id="mk-serve" class="btn y">🔔 Ra món</button></div>
+</div>
+<div id="kp" class="hidden"><div class="box">
+  <div id="kp-name"></div><div id="kp-hint"></div>
+  <div class="kp-disp"><span id="kp-val">0</span><span id="kp-unit"></span></div>
+  <div id="kp-units"></div>
+  <div id="kp-keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="del">⌫</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k=",">,</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="half">½</button><button data-k="0" class="z2">0</button><button data-k="fill" class="z2 fill">Vừa đủ</button></div>
+  <div class="kp-act"><button class="btn w" id="kp-cancel">Hủy</button><button class="btn" id="kp-ok">Cho vào ✓</button></div>
+</div></div>
+
+<div id="ck" class="hidden"><div class="box">
+  <div id="ck-h">✅ Kiểm món trước khi ra</div><div id="ck-sub">Chạm từng ô để kiểm — đủ hết mới được ra món</div>
+  <div id="ck-list"></div>
+  <button class="btn y" id="ck-ok" disabled>🤲 Xong — cầm ra cho phục vụ</button>
+</div></div>
 
 <div id="panel" class="hidden"><div class="box" id="panel-box"></div></div>
 <div id="bar"></div>
@@ -645,7 +712,8 @@ let downAt = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = { x:e.clientX, y:e.clientY, t:performance.now() }; ensureAudio(); });
 renderer.domElement.addEventListener('pointerup', e => { ensureAudio();
   if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 14) return; downAt = null;
-  if (inDialog() || !$('panel').classList.contains('hidden')) return;
+  if (inDialog() || !$('panel').classList.contains('hidden') || pcIsOpen()) return;
+  if (RUN && RUN.pc) RUN.auto = false;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(groundPlane, hit)) return;
   // bấm trúng khách đang chờ?
@@ -667,13 +735,15 @@ addEventListener('keydown', e => {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (!e.key) return; keys[e.key.toLowerCase()] = true;
   if (panelOpen) return;
-  if ((e.key === ' ' || e.key === 'Enter') && !inDialog() && NPC && NPC.state === 'wait' && nearNPC()){ e.preventDefault(); openTalk(); }
+  if (pcIsOpen() || !$('kp').classList.contains('hidden')) return;
+  if ((e.key === ' ' || e.key === 'Enter') && !inDialog() && RUN && RUN.pc){ e.preventDefault(); pcAct(); }
+  else if ((e.key === ' ' || e.key === 'Enter') && !inDialog() && NPC && NPC.state === 'wait' && nearNPC()){ e.preventDefault(); openTalk(); }
   else if ((e.key === ' ' || e.key === 'Enter') && inDialog()){ e.preventDefault(); $('dlg-box').click(); }
 });
 addEventListener('keyup', e => { if (e.key) keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function readKeys(){
-  if (inDialog() || !$('panel').classList.contains('hidden')){ player.vel = null; return; }
+  if (inDialog() || !$('panel').classList.contains('hidden') || pcIsOpen()){ player.vel = null; return; }
   const v = new THREE.Vector3((keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), 0, (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0));
   if (v.lengthSq()){ player.path = []; player.vel = v.normalize(); } else if (player.vel){ player.vel = null; }
 }
@@ -726,6 +796,7 @@ function stationFor(dept, q){
 
 function startRun(deptId, chId, mode){
   const dept = DATA.depts.find(d => d.id === deptId);
+  if (dept && dept.pc) return pcStart(dept, chId, mode);
   const ch = chId === 'final' ? { id:'final', name:'Sát hạch cuối', emoji:'🏆', learn:[] } : dept.chapters.find(c => c.id === chId);
   const qs = buildQuestions(dept, chId, mode);
   RUN = { dept, ch, mode, qs, i:0, ok:0, wrong:0, hearts:3, score:0, streak:0, best:0, mistakes:[], gifts:[], t0:Date.now(), leftTab:0, over:false };
@@ -959,10 +1030,10 @@ function updateHud(){
 
 function finish(){
   try { localStorage.removeItem('hmc_thi_live'); } catch(e){}
-  if (!RUN || RUN.over) return; RUN.over = true; stopTimer(); closeDialog(); camFocus = null;
+  if (!RUN || RUN.over) return; RUN.over = true; stopTimer(); closeDialog(); camFocus = null; if (RUN.pc){ pcClose(); $('tbar').classList.add('hidden'); }
   const r = RUN, total = r.qs.length, exam = isExam(), done = r.i >= total;
   let stars, pass;
-  if (exam){ pass = done && r.hearts > 0 && r.ok / total >= (r.ch.id === 'final' ? 0.9 : 0.8); stars = pass ? Math.max(1, 3 - r.wrong) : 0; }
+  if (exam){ pass = done && r.hearts > 0 && r.ok / total >= (r.ch.id === 'final' ? (r.pc ? 0.85 : 0.9) : 0.8); stars = pass ? Math.max(1, 3 - r.wrong) : 0; }
   else { const k = r.ok / total; stars = k >= 0.9 ? 3 : k >= 0.75 ? 2 : k >= 0.5 ? 1 : 0; pass = stars >= 2; }
   // lưu tiến độ
   const p = prog(), d = dp(p, r.dept.id);
@@ -975,6 +1046,7 @@ function finish(){
 }
 function sendResult(r, stars, pass, quit){
   const name = playerName(); if (!name) return;
+  if (r.pc) return pcSend(r, quit);
   const exam = r.mode === 'thi' || r.ch.id === 'final';
   outboxAdd({ action:'exam', name, dept:r.dept.name, part:r.ch.name, mode:(r.ch.id === 'final' ? 'Sát hạch' : exam ? 'Thi' : 'Học') + (quit ? ' (bỏ dở)' : ''),
     score:r.score, correct:r.ok, total:r.qs.length, answered:r.ok + (r.wrong || 0), pass:!!pass, stars, leftTab:r.leftTab, sec:Math.round((Date.now() - r.t0) / 1000),
@@ -983,11 +1055,586 @@ function sendResult(r, stars, pass, quit){
   flushOutbox();
 }
 
+/* =====================================================================
+   4b. PHA CHẾ — khách gọi món ở thu ngân → thu ngân mang phiếu tới quầy →
+       em làm món đúng công thức (tab "Công thức" trong Sheet) → đưa phục vụ bưng ra
+   ===================================================================== */
+const PC_ROWS = 'hmc_train_rows';
+const UNITS = ['g', 'ml', 'viên', 'vá', 'miếng', 'trái', 'muỗng', 'xịt', 'gói', 'cái', 'sợi'];
+const UNIT_ALIAS = { gr:'g', gram:'g', gam:'g', v:'viên', vien:'viên', va:'vá', mieng:'miếng', trai:'trái', muong:'muỗng', xit:'xịt', goi:'gói', cai:'cái', soi:'sợi' };
+const TOL = 0.10; // ±10% cho định lượng 1 con số (giống game pha chế cũ)
+const numv = s => parseFloat(String(s).replace(',', '.'));
+const fmt = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
+function parseQty(s){
+  s = String(s || '').trim(); if (!s) return [];
+  return s.split('|').map(p => {
+    p = p.trim().normalize('NFC');
+    const q = p.replace(/\b([1-9]\d{0,2})\.(\d{3})(?![\d.,])/g, '$1$2')
+      .replace(/(\d+)\s*½/g, (_, a) => fmt(+a + 0.5))
+      .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, (_, a, b, c) => fmt(+a + b / c))
+      .replace(/½/g, '0,5').replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) => fmt(a / b));
+    const m = /^(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*(\D.*)$/.exec(q);
+    if (!m) return { raw:p };
+    let u = m[3].trim().toLowerCase().normalize('NFC'); u = UNIT_ALIAS[u] || u;
+    if (!UNITS.includes(u)) return { raw:p };
+    const a = numv(m[1]), b = m[2] ? numv(m[2]) : a;
+    return { min:Math.min(a, b), max:Math.max(a, b), range:!!m[2], u };
+  });
+}
+const readable = alts => alts.filter(a => !a.raw);
+const qtyText = alts => !alts.length ? 'vừa đủ' : alts.map(a => a.raw ? a.raw : (a.range ? fmt(a.min) + '–' + fmt(a.max) : fmt(a.min)) + ' ' + a.u).join(' hoặc ');
+function buildRecipes(rows){
+  const dishes = [], byCode = {}, groups = [], ings = {}, wilds = [];
+  rows.slice(1).forEach(r => {
+    r = r.map(c => String(c == null ? '' : c).trim());
+    if (!r[1] || !r[6]) return;
+    let d = byCode[r[1]];
+    if (!d){
+      const rule = /sau/i.test(r[4]) ? 'last' : /^c/i.test(r[4]) ? 'inout' : '';
+      d = byCode[r[1]] = { group:r[0], code:r[1], name:r[2], kpi:parseInt(r[3], 10) || 120, rule, vessel:r[5], items:[] };
+      dishes.push(d); if (!groups.includes(r[0])) groups.push(r[0]);
+    }
+    const alts = parseQty(r[7]), only = r[8].toLowerCase(), wild = /\s*\(loại nào cũng được\)\s*$/i.exec(r[6]);
+    const item = { ing:r[6], alts, only:/mang/.test(only) ? 'out' : (/ch[oỗ]|qu[aá]n/.test(only) ? 'in' : ''), any:wild ? r[6].slice(0, wild.index) : '' };
+    d.items.push(item);
+    if (item.any){ wilds.push({ base:item.any, group:r[0], alts }); return; }
+    const g = ings[r[6]] || (ings[r[6]] = { name:r[6], unit:'', any:false, groups:{} });
+    const ok = readable(alts); if (ok.length){ g.any = true; if (!g.unit) g.unit = ok[0].u; }
+    g.groups[r[0]] = 1;
+  });
+  wilds.forEach(w => Object.keys(ings).forEach(k => { if (k.indexOf(w.base) !== 0) return; ings[k].groups[w.group] = 1;
+    const ok = readable(w.alts); if (ok.length){ ings[k].any = true; if (!ings[k].unit) ings[k].unit = ok[0].u; } }));
+  dishes.forEach(d => d.size = d.items.length);
+  return { dishes, groups, ings };
+}
+const SWATCH = [
+  [/^Thạch lá dứa/, '#5cb85c'], [/^Thạch dừa/, '#f3efe4'], [/^Thạch củ năng/, '#bfe3f5'], [/^Thạch mít/, '#f2c53d'], [/^Sương sáo/, '#2d2d2d'],
+  [/^Hạt đác chanh dây/, '#f2c230'], [/^Hạt đác dâu/, '#8e44ad'], [/^Hạt đác rim thơm/, '#e59a2b'], [/^Hạt đác thơm/, '#f5b642'], [/^Hạt đác rim/, '#d9731f'],
+  [/^Hạt đác/, '#f6f0da'], [/^Trân châu đen/, '#1f1f1f'], [/^Trân châu dừa/, '#fbfbf6'], [/^Trân châu 3Q/, '#9b6b3f'], [/^Bánh lọt/, '#3fae5a'], [/^Mít/, '#f0b93a'],
+  [/^Nhãn/, '#b58a58'], [/^Vải/, '#e0707a'], [/^Táo/, '#a8322a'], [/^Syrup đường đen/, '#4a2c17'], [/^Sốt me/, '#7a4a2a']
+];
+const EMOJI = [
+  [/^Cốt dừa/, '🥥'], [/^Cốt trà sữa/, '🥤'], [/^Trà lài/, '🍵'], [/^Nước sâm/, '🍵'], [/^Nước dừa/, '🥥'], [/^Nước chè/, '🍯'], [/^Nước khúc/, '🌈'],
+  [/^Nước ngâm xoài/, '🥭'], [/^Nước ngâm dâu/, '🍇'], [/^Nước ngâm/, '🍍'], [/^Sữa chua/, '🥣'], [/^Sữa tươi/, '🥛'], [/^Sữa đặc/, '🥫'],
+  [/^Syrup/, '🍯'], [/^Kem béo/, '🍦'], [/^Café/, '☕'], [/^Mãng cầu/, '🍈'], [/^Thạch socola/, '🍫'], [/^Thạch phô mai/, '🧀'], [/^Thạch sợi/, '🍜'],
+  [/^Khúc bạch cầu vồng/, '🌈'], [/^Khúc bạch/, '🍮'], [/^Khoai dẻo|^Sốt khoai/, '🍠'], [/^Dừa/, '🥥'], [/^Hạt sen/, '🌰'], [/^Phổ tai/, '🌿'], [/^Hạnh nhân/, '🌰'],
+  [/^Đậu phộng/, '🥜'], [/^Flan/, '🍮'], [/^Milo/, '🍫'], [/^Bánh gấu/, '🐻'], [/^Sầu riêng/, '🍈'], [/^Tắc|^Sốt tắc/, '🍋'], [/^Xoài|^Sốt xoài/, '🥭'],
+  [/^Dâu tằm/, '🍇'], [/^Trái cây/, '🍍'], [/^Sốt socola/, '🍫'], [/^Chè/, '🍲'], [/^Đá bào/, '❄️'], [/^Đá/, '🧊'], [/^Lắc/, '🥤']
+];
+const LAYER = [
+  [/^Cốt dừa|^Sữa tươi|^Kem béo|^Sữa chua|^Sữa đặc/, '#fbf6ea'], [/^Trà lài|^Nước sâm/, '#d8b366'], [/^Cốt trà sữa/, '#caa27c'], [/^Café|^Milo|socola/i, '#6b3f25'],
+  [/^Đá/, '#dff3fb'], [/^Nước dừa|^Nước khúc|^Nước chè/, '#eef6f2'], [/^Nước ngâm xoài|^Xoài|^Sốt xoài/, '#f6b73c'], [/^Nước ngâm dâu|^Dâu tằm/, '#6d2f73'],
+  [/^Nước ngâm|^Trái cây/, '#f4a259'], [/^Syrup/, '#c98a2e'], [/^Sốt me/, '#7a4a2a'], [/^Mãng cầu/, '#f3f0dc'], [/^Tắc|^Sốt tắc/, '#b7d94c'],
+  [/^Chè bắp/, '#f7d26b'], [/^Chè khoai tím/, '#8e6bb8'], [/^Chè đậu đen/, '#3b2b2b'], [/^Chè/, '#c9a27a'], [/^Flan/, '#f2c14e'], [/^Sầu riêng/, '#f4dd8a'],
+  [/^Khoai dẻo|^Sốt khoai/, '#9d6fb6'], [/^Dừa/, '#fffdf5'], [/^Bánh gấu|^Đậu phộng|^Hạnh nhân|^Hạt sen/, '#c89a61'], [/^Thạch sợi/, '#eaf3f7']
+];
+const emo = n => { for (const [re, e] of EMOJI) if (re.test(n)) return e; return ''; };
+const swatch = n => { for (const [re, c] of SWATCH) if (re.test(n)) return c; return ''; };
+function layerColor(n){ return swatch(n) || (LAYER.find(([re]) => re.test(n)) || [0, '#e8d9c3'])[1]; }
+function cat(n){
+  if (/^Chè /.test(n)) return 'Chè nấu';
+  if (/^(Thạch|Khúc bạch|Sương sáo)/.test(n)) return 'Thạch';
+  if (/^(Đá|Lắc)/.test(n)) return 'Đá & lắc';
+  if (/^(Cốt|Trà lài|Nước|Sữa|Syrup|Kem béo|Café|Mãng cầu dằm|Sốt me)/.test(n)) return 'Nước & nền';
+  if (/^(Sầu riêng|Mít|Nhãn|Vải|Tắc|Xoài|Dâu tằm|Trái cây|Sốt)/.test(n)) return 'Trái cây & sốt';
+  return 'Topping';
+}
+const CAT_ORDER = ['Nước & nền', 'Thạch', 'Topping', 'Trái cây & sốt', 'Chè nấu', 'Đá & lắc'];
+const VESSEL_ORDER = ['Tô', 'Đĩa', 'Mâm 6 chén', 'Ly cao', 'Ly 330ml', 'Ly 500ml', 'Ly 700ml'];
+function vesselName(v){
+  v = String(v || '').trim();
+  if (/mâm/i.test(v)) return 'Mâm 6 chén'; if (/đĩa/i.test(v)) return 'Đĩa'; if (/^tô/i.test(v)) return 'Tô'; if (/ly cao/i.test(v)) return 'Ly cao';
+  const m = /(\d{3})\s*ml/i.exec(v); return m ? 'Ly ' + m[1] + 'ml' : v.charAt(0).toUpperCase() + v.slice(1);
+}
+function vesselFor(dish, where){ const p = String(dish.vessel || '').split('/'); return vesselName(p.length > 1 ? (where === 'out' ? p[p.length - 1] : p[0]) : p[0]); }
+const vesselIcon = v => /mâm/i.test(v) ? '🍱' : /đĩa/i.test(v) ? '🍽️' : /^ly/i.test(v) ? '🥤' : '🥣';
+function vesselOptions(){
+  const seen = {}; PC.dishes.forEach(d => { seen[vesselFor(d, 'in')] = 1; seen[vesselFor(d, 'out')] = 1; });
+  return VESSEL_ORDER.filter(v => seen[v]).concat(Object.keys(seen).filter(v => !VESSEL_ORDER.includes(v)));
+}
+const sameUnit = (a, b) => (a === 'ml' ? 'g' : a) === (b === 'ml' ? 'g' : b);
+const need = (dish, where) => dish.items.filter(it => !it.only || it.only === where);
+const ingMatch = (it, name) => it.any ? name.indexOf(it.any) === 0 : name === it.ing;
+function grade(o){ // chấm giống hệt game pha chế cũ (index.html)
+  const dish = o.dish, items = need(dish, o.where), lines = [], by = {}; let ok = true;
+  const wantV = vesselFor(dish, o.where), vOk = o.vessel === wantV; if (!vOk) ok = false;
+  lines.push({ ok:vOk, label:'Ly/tô', text:'Ly/tô: ' + (o.vessel || 'chưa lấy'), sub:vOk ? '' : 'Chuẩn: ' + wantV });
+  o.added.forEach(a => (by[a.ing] = by[a.ing] || []).push(a));
+  items.forEach(it => {
+    const got = o.added.filter(a => ingMatch(it, a.ing));
+    if (!got.length){ ok = false; lines.push({ ok:false, label:it.ing, text:'Thiếu ' + it.ing, sub:'Chuẩn: ' + qtyText(it.alts) }); return; }
+    const gotText = got.map(a => (it.any && a.ing !== it.any ? a.ing.slice(it.any.length).trim() + ' ' : '') + (a.qty == null ? 'vừa đủ' : fmt(a.qty) + ' ' + a.u)).join(' + ');
+    let good = true;
+    if (readable(it.alts).length){
+      const units = {}; let fill = false;
+      got.forEach(a => { if (a.qty == null) fill = true; else { const u = a.u === 'ml' ? 'g' : a.u; units[u] = (units[u] || 0) + a.qty; } });
+      const keys = Object.keys(units);
+      good = !fill && keys.length === 1 && readable(it.alts).some(al => {
+        if (!sameUnit(al.u, keys[0])) return false; const v = units[keys[0]];
+        return al.range ? (v >= al.min - 1e-9 && v <= al.max + 1e-9) : Math.abs(v - al.min) <= al.min * TOL + 1e-9;
+      });
+    }
+    if (!good) ok = false;
+    lines.push({ ok:good, label:it.ing, text:it.ing + ': ' + gotText, sub:good ? '' : 'Chuẩn: ' + qtyText(it.alts) });
+  });
+  Object.keys(by).forEach(ing => { if (!items.some(it => ingMatch(it, ing))){ ok = false; lines.push({ ok:false, label:ing, text:'Thừa ' + ing, sub:'Món này không có ' + ing }); } });
+  if (dish.rule && by['Cốt dừa'] && o.added.some(a => a.ing !== 'Cốt dừa')){
+    const pos = [], n = o.added.length; o.added.forEach((a, i) => { if (a.ing === 'Cốt dừa') pos.push(i); });
+    const first = pos[pos.length - 1] === pos.length - 1, last = pos[0] === n - pos.length;
+    const wantFirst = dish.rule === 'inout' && o.where === 'in', rOk = wantFirst ? first : last;
+    if (!rOk) ok = false;
+    lines.push({ ok:rOk, label:'Thứ tự cốt dừa', text:dish.rule === 'last' ? 'Món này: cốt dừa luôn cho sau cùng' : wantFirst ? 'Ăn tại chỗ: cốt dừa cho trước' : 'Mang về: cốt dừa cho sau cùng',
+                 sub:rOk ? '' : (wantFirst ? 'Em chưa cho cốt dừa đầu tiên' : 'Em chưa để cốt dừa cuối cùng') });
+  }
+  return { ok, lines };
+}
+function gameKpi(dish, where){ // KPI SOP + thời gian chạm trên điện thoại + đi lại trong quán
+  let t = 18; need(dish, where).forEach(it => { t += it.any || (PC.ings[it.ing] && PC.ings[it.ing].any) ? 7 : 4; });
+  return Math.max(dish.kpi, Math.ceil(t / 5) * 5) + 15;
+}
+
+let PC = null;
+const PC_LEARN = [
+  '🧾 Thu ngân nhận order rồi mang PHIẾU lên quầy pha chế. Đọc kỹ: TÊN MÓN và ĂN TẠI CHỖ hay MANG VỀ.',
+  '🥣 Lấy đúng ly/tô: món ghi "Tô / ly 500ml" thì ăn tại chỗ dùng tô, mang về dùng ly 500ml.',
+  '⚖️ Cho từng nguyên liệu đúng định lượng VÀ đúng đơn vị (g, ml, viên, vá…). Lệch tối đa ±10%. Không cho thừa món khác.',
+  '🥥 Cốt dừa: món có luật cốt dừa thì ăn tại chỗ cho TRƯỚC, mang về cho SAU CÙNG. Có món cốt dừa luôn cho sau cùng — xem công thức từng món.',
+  '✅ Làm xong bấm "Ra món" rồi KIỂM MÓN: đối lại phiếu, đậy nắp nếu mang về, lau sạch miệng ly/tô.',
+  '📣 Đưa món cho phục vụ phải nói rõ: SỐ PHIẾU + TÊN MÓN + BÀN SỐ hoặc MANG VỀ — để không bưng nhầm khách.',
+  '⏱️ Thi có giờ KPI và 3 tim. Khách chờ lâu sẽ mất vui (😐 → 😠), đá tan, chè mất ngon — nhiều phiếu thì em chọn phiếu làm trước cho hợp lý.'
+];
+function pcLoad(rows){
+  try { const r = buildRecipes(rows || []); if (!r.dishes.length) return false; PC = r; pcDept(); return true; } catch(e){ return false; }
+}
+function pcDept(){
+  const GE = ['🍧', '🥥', '🍮', '🍹', '🧋', '🍨', '🥭', '🍵'];
+  const chapters = PC.groups.map((g, i) => {
+    const ds = PC.dishes.filter(d => d.group === g).sort((a, b) => a.size - b.size);
+    return { id:'g' + [...g].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36), name:g, emoji:GE[i % GE.length], sub:ds.length + ' món · ' + ds.slice(0, 3).map(d => d.name).join(', ') + (ds.length > 3 ? '…' : ''),
+             dishes:ds, q:ds, learn:PC_LEARN.concat(['📋 Màn này có ' + ds.length + ' món: ' + ds.map(d => d.name).join(', ') + '. Khi Học, bấm 📖 Công thức trên phiếu để xem định lượng.']) };
+  });
+  const dept = { id:'pc', pc:true, name:'Pha chế', emoji:'🧋', color:'#0b8f8a', badge:'Pha chế chính hiệu',
+                 intro:'Nhận phiếu từ thu ngân, làm món đúng công thức SOP, đưa phục vụ bưng ra cho khách.', practice:{ href:'index.html', label:'Bếp 2D Tiệm Chè Hami (bản cũ)' }, chapters };
+  const at = DATA.depts.findIndex(d => d.id === 'pc');
+  if (at >= 0) DATA.depts[at] = dept; else { const tn = DATA.depts.findIndex(d => d.id === 'tn'); DATA.depts.splice(tn >= 0 ? tn + 1 : DATA.depts.length, 0, dept); }
+}
+pcLoad(loadJSON(PC_ROWS, null));
+
+/* ---------- nhân vật & đồ vật của khu pha chế ---------- */
+const PASS = [11, 4], WAIT_W = [13, 6], CASH = [15, 4], OUT_WAIT = [[17, 8], [18, 7], [16, 8]];
+const SEATS = [{ seat:[7, 7], table:[6, 7], srv:[6, 8], no:1 }, { seat:[8, 7], table:[9, 7], srv:[9, 8], no:2 }, { seat:[7, 9], table:[6, 9], srv:[6, 8], no:3 }, { seat:[8, 9], table:[9, 9], srv:[9, 8], no:4 }];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const walk = (a, t) => new Promise(r => a.goTo(t, r));
+function pcSay(actor, text, ms = 2200){
+  if (actor._say){ actor.root.remove(actor._say); actor._say.material.map.dispose(); actor._say.material.dispose(); actor._say = null; }
+  const s = labelSprite(text, 'rgba(255,255,255,.97)', '#1d2440'); s.position.y = actor.m.h + 0.75; s.renderOrder = 21; actor.root.add(s); actor._say = s;
+  clearTimeout(actor._sayT); actor._sayT = setTimeout(() => { if (actor._say === s){ actor.root.remove(s); s.material.map.dispose(); s.material.dispose(); actor._say = null; } }, ms);
+}
+const PCUPS = new Set();
+function makeCup(vessel){ // ly/tô 3D, đầy dần theo lớp nguyên liệu
+  const g = new THREE.Group(), bowl = vessel === 'Tô' || /mâm|đĩa/i.test(vessel || '');
+  const r1 = bowl ? 0.2 : 0.11, r2 = bowl ? 0.12 : 0.085, h = bowl ? 0.15 : 0.3;
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 18, 1, true), new THREE.MeshToonMaterial({ color:bowl ? '#ffffff' : '#d9eef7', gradientMap:GRAD, transparent:!bowl, opacity:bowl ? 1 : 0.5, side:THREE.DoubleSide }));
+  shell.position.y = h / 2; g.add(shell);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2, 0.02, 18), mat(bowl ? '#cfd8de' : '#bcd3de')); base.position.y = 0.01; g.add(base);
+  g.userData = { bowl, r1, r2, h, n:0, layers:[] }; PCUPS.add(g); return g;
+}
+function cupAdd(g, color){
+  const u = g.userData, k = Math.min(u.n, 7), th = u.h / 8, y0 = 0.02 + k * th, f = (y0 + th / 2) / u.h, r = (u.r2 + (u.r1 - u.r2) * f) * 0.94;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, th * 0.98, 16), new THREE.MeshToonMaterial({ color, gradientMap:GRAD }));
+  m.position.y = y0 + th / 2; g.add(m); u.layers.push(m); u.n++;
+}
+function cupPop(g){ const u = g.userData, m = u.layers.pop(); if (m){ g.remove(m); m.geometry.dispose(); m.material.dispose(); u.n--; } }
+function cupFree(g){ if (!g) return; PCUPS.delete(g); if (g.parent) g.parent.remove(g); g.traverse(o => { if (o.isMesh){ o.geometry.dispose(); if (o.material !== mat('#cfd8de') && o.material !== mat('#bcd3de')) o.material.dispose(); } }); }
+function holdCup(actor, g){ if (g.parent) g.parent.remove(g); g.position.set(0, 0.62, 0.3); g.rotation.set(0, 0, 0); actor.root.add(g); }
+function onBar(g){ if (g.parent) g.parent.remove(g); g.position.set(wx(8), 0.92, wz(3) + 0.18); scene.add(g); }
+
+let pcStaff = null; // { cashier, waiter }
+function pcSetup(){
+  if (!pcStaff){
+    const cashier = new Actor(makeChar(Object.assign({}, LOOK['nv-nu'])), CASH, 'Thu ngân', 'rgba(245,158,27,.95)');
+    const waiter = new Actor(makeChar(Object.assign({}, LOOK['nv-nam'])), WAIT_W, 'Phục vụ', 'rgba(10,154,85,.95)');
+    actors.push(cashier, waiter); pcStaff = { cashier, waiter };
+  }
+  const { cashier, waiter } = pcStaff;
+  [cashier, waiter].forEach(a => { a.path = []; a.cb = null; a.root.visible = true; });
+  cashier.root.position.set(wx(CASH[0]), 0, wz(CASH[1])); cashier.yaw = 0; cashier.root.rotation.y = 0;
+  waiter.root.position.set(wx(WAIT_W[0]), 0, wz(WAIT_W[1]));
+  barista.root.visible = false;
+  player.vel = null; player.path = []; player.root.position.set(wx(8), 0, wz(4)); player.yaw = Math.PI; player.root.rotation.y = Math.PI; player.targetYaw = Math.PI;
+}
+function pcTeardown(){
+  if (pcStaff){ [pcStaff.cashier, pcStaff.waiter].forEach(a => { a.root.visible = false; a.path = []; a.cb = null; a.clearBubble(); clearTimeout(a._sayT); if (a._say){ a.root.remove(a._say); a._say.material.map.dispose(); a._say.material.dispose(); a._say = null; } [...a.root.children].filter(c => c.userData && c.userData.bowl !== undefined).forEach(cupFree); }); }
+  [...player.root.children].filter(c => c.userData && c.userData.bowl !== undefined).forEach(cupFree);
+  barista.root.visible = true; dropDrip();
+  [...PCUPS].forEach(cupFree); pcClose(); clearInterval(PCT); PCT = null; $('talk').innerHTML = '💬<small>NÓI</small>'; $('tbar').classList.add('hidden');
+}
+
+/* ---------- lượt chơi pha chế ---------- */
+let PCT = null; // đồng hồ KPI / khách tới giờ cao điểm
+function pcOrders(dept, chId, mode){
+  let pool, n;
+  if (chId === 'final'){ pool = PC.dishes; n = 8; }
+  else { pool = dept.chapters.find(c => c.id === chId).dishes; n = mode === 'hoc' ? Math.min(6, pool.length) : 6; }
+  let list = [];
+  if (mode === 'hoc' && chId !== 'final') list = shuffle(pool.slice()).slice(0, n).sort((a, b) => a.size - b.size); // dễ → khó
+  else while (list.length < n) list = list.concat(shuffle(pool.slice())).slice(0, n);
+  return list.map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 }));
+}
+function pcStart(dept, chId, mode){
+  if (!PC){ toast('Chưa tải được công thức — mở mạng rồi thử lại nha'); return; }
+  const ch = chId === 'final' ? { id:'final', name:'Giờ cao điểm', emoji:'🔥', learn:PC_LEARN } : dept.chapters.find(c => c.id === chId);
+  if (!ch){ chapterMenu('pc'); return; }
+  const qs = pcOrders(dept, chId, mode);
+  RUN = { pc:true, dept, ch, mode, qs, i:0, ok:0, wrong:0, hearts:3, score:0, streak:0, best:0, mistakes:[], gifts:[], results:[], t0:Date.now(), leftTab:0, over:false,
+          spawned:0, tickets:[], cq:[], cur:null, hold:null, wq:Promise.resolve(), seatsUsed:{}, rush:chId === 'final', nextAt:0 };
+  if (mode === 'thi' || chId === 'final') saveJSON('hmc_thi_live', { name:playerName(), dept:dept.name, part:ch.name, t0:RUN.t0, total:qs.length });
+  hidePanel(); renderBar(); $('hud').classList.remove('hidden'); updateHud();
+  pcSetup();
+  const run = RUN; pcCashierLoop(run);
+  const go = () => { if (RUN !== run) return; if (run.rush){ pcSpawn(); run.nextAt = performance.now() + 9000; } else pcSpawn(); };
+  clearInterval(PCT); PCT = setInterval(() => pcTick(run), 250);
+  if (mode === 'hoc' && chId !== 'final') lesson(ch, go);
+  else { toast((chId === 'final' ? '🔥 Giờ cao điểm: ' : '⏱️ Thi: ') + ch.name, 1400); setTimeout(go, 900); }
+}
+function pcSpawn(){
+  const run = RUN; if (!run || run.over || run.spawned >= run.qs.length) return;
+  const o = run.qs[run.spawned++]; o.state = 'arrive';
+  const pk = pick(['kh-nu', 'kh-nam', 'co', 'chu', 'be', 'kh-nu', 'kh-nam']);
+  const a = new Actor(makeChar(Object.assign({}, LOOK[pk])), HOME.customer, pick(NAMES_C), 'rgba(20,26,50,.82)'); a.temp = true; a.speed = 3.4; actors.push(a);
+  o.cust = a; o.pk = pk; run.cq.push(o);
+}
+async function pcCashierLoop(run){
+  const { cashier } = pcStaff, dead = () => RUN !== run || run.over;
+  while (RUN === run && !run.over){
+    const o = run.cq.shift(); if (!o){ await wait(300); continue; }
+    await walk(o.cust, ST.counter.npc); if (dead()) return;
+    o.cust.face(cashier.root.position); cashier.face(o.cust.root.position);
+    pcSay(cashier, 'HAMICHEE xin chào! Mình dùng gì ạ? 😊', 1800); await wait(1500); if (dead()) return;
+    pcSay(o.cust, (o.where === 'in' ? '🍽️ ' : '🛍️ ') + o.dish.name + (o.where === 'in' ? ' · ăn ở đây' : ' · mang về'), 2600); await wait(2000); if (dead()) return;
+    pcSay(cashier, 'Dạ em đọc lại: 1 ' + o.dish.name + (o.where === 'in' ? ', dùng tại quán' : ', mang về') + ' đúng không ạ?', 2300); await wait(1900); if (dead()) return;
+    pcSay(o.cust, 'Đúng rồi em 👍', 1300); o.cust.emote('💵', 1100); await wait(1200); if (dead()) return;
+    // khách đi chỗ ngồi (cầm thẻ số bàn) / chỗ chờ mang về
+    if (o.where === 'in'){ let s; while (!(s = SEATS.find(x => !run.seatsUsed[x.no]))){ await wait(500); if (dead()) return; }
+      run.seatsUsed[s.no] = o; o.seat = s;
+      pcSay(cashier, '🔢 Dạ thẻ số bàn ' + s.no + ' của mình, mình ngồi chờ chút nha!', 1900);
+      o.cust.goTo(s.seat, () => o.cust.face(new THREE.Vector3(wx(s.table[0]), 0, wz(s.table[1])))); }
+    else { let w; while (!(w = OUT_WAIT.find(t => !Object.values(run.seatsUsed).some(x => x.outAt === t)))){ await wait(500); if (dead()) return; }
+      o.outAt = w; run.seatsUsed['o' + o.no] = o;
+      pcSay(cashier, 'Dạ mình đứng chờ ở đây chút, có món em gọi ạ!', 1900); o.cust.goTo(w); }
+    await wait(900); if (dead()) return;
+    cashier.emote('🧾', 1200); SFX.tick();
+    await walk(cashier, PASS); if (dead()) return;
+    cashier.face(new THREE.Vector3(wx(10), 0, wz(3)));
+    o.state = 'queued'; o.tq = performance.now(); run.tickets.push(o); pcTickets(); SFX.bell();
+    pcSay(cashier, '🧾 Phiếu #' + o.no + ': ' + o.dish.name + (o.where === 'in' ? ' (tại chỗ)' : ' (mang về)'), 2200);
+    if (run.mode === 'hoc' && run.tickets.length === 1 && !run.hold && !run.cur) toast('🧾 Có phiếu mới! Ra quầy pha chế làm món', 1800);
+    await wait(700); if (dead()) return;
+    await walk(cashier, CASH); if (dead()) return; cashier.face(new THREE.Vector3(wx(15), 0, wz(8)));
+  }
+}
+const ticketSprites = [];
+function pcTickets(){
+  ticketSprites.splice(0).forEach(s => { scene.remove(s); s.material.map.dispose(); s.material.dispose(); });
+  if (!RUN) return;
+  RUN.tickets.slice(0, 4).forEach((o, k) => { const s = emojiSprite('🧾'); s.scale.set(0.42, 0.42, 1); s.position.set(wx(10.3) - k * 0.28, 1.25 + k * 0.05, wz(3)); scene.add(s); ticketSprites.push(s); });
+}
+function pcGoal(){
+  if (!RUN || !RUN.pc || RUN.over) return null;
+  if (RUN.hold) return { kind:'give', actor:pcStaff.waiter, tile:[11, 5], label:'Đưa món cho phục vụ', btn:'🤲<small>ĐƯA MÓN</small>' };
+  if (RUN.cur && !RUN.cur.served) return { kind:'make', tile:[8, 4], label:'Quầy pha chế', btn:'🧋<small>LÀM TIẾP</small>' };
+  if (RUN.tickets.length) return { kind:'make', tile:[8, 4], label:'Quầy pha chế', btn:'🧋<small>LÀM MÓN</small>' };
+  return null;
+}
+function pcNear(g){ const p = g.actor ? g.actor.root.position : new THREE.Vector3(wx(g.tile[0]), 0, wz(g.tile[1])); return player.root.position.distanceTo(p) < (g.actor ? 1.6 : 1.1); }
+function pcGo(){
+  const g = pcGoal(); if (!g) return;
+  if (pcNear(g)){ pcAct(); return; }
+  player.vel = null; RUN.auto = true; player.goTo(g.tile, () => { if (RUN && RUN.auto){ RUN.auto = false; pcAct(); } });
+}
+function pcAct(){
+  const g = pcGoal(); if (!g || !pcNear(g)) return;
+  if (g.kind === 'give') pcGive(); else pcOpen();
+}
+function pcButtons(){
+  const g = pcGoal(), t = $('talk'), go = $('goto');
+  if (!g || inDialog() || pcIsOpen()){ t.classList.add('hidden'); go.classList.add('hidden'); return; }
+  if (RUN.auto && !player.path.length) RUN.auto = false;
+  const near = pcNear(g);
+  t.classList.toggle('hidden', !near); if (t.innerHTML !== g.btn) t.innerHTML = g.btn;
+  go.classList.toggle('hidden', near || !!RUN.auto);
+  const txt = '👉 ' + (g.kind === 'give' ? 'Đưa món cho phục vụ · bấm để tới' : (RUN.tickets.length > 1 ? RUN.tickets.length + ' phiếu' : 'Có phiếu') + ' ở Quầy pha chế · bấm để tới');
+  if (go.textContent !== txt) go.textContent = txt;
+}
+function pcTick(run){
+  if (RUN !== run || run.over || document.hidden) return;
+  const now = performance.now(), slow = isExam() ? 1 : 2;
+  run.qs.forEach(o => { if (!o.tq || !o.cust || (o.state !== 'queued' && o.state !== 'making')) return; const w = (now - o.tq) / 1000;
+    if (w > 60 * slow && !o.m1){ o.m1 = 1; o.cust.emote('😐', 2200); }
+    if (w > 110 * slow && !o.m2){ o.m2 = 1; o.cust.emote('😠', 2600); pcSay(o.cust, o.where === 'in' ? 'Em ơi chè bàn ' + (o.seat ? o.seat.no : '') + ' tới chưa vậy?' : 'Em ơi món mang về của chị xong chưa?', 2600); } });
+  if (run.rush && run.spawned < run.qs.length && now >= run.nextAt && run.spawned - run.i < 3){ pcSpawn(); run.nextAt = now + 17000 + Math.random() * 9000; }
+  // đồng hồ KPI khi đang làm (Thi / Giờ cao điểm)
+  const o = run.cur, bar = $('tbar');
+  if (isExam() && o && o.t0 && !o.served){
+    const lim = gameKpi(o.dish, o.where), left = lim - (now - o.t0) / 1000;
+    bar.classList.remove('hidden'); bar.firstElementChild.style.width = Math.max(0, left / lim * 100) + '%'; bar.classList.toggle('warn', left < 10);
+    $('mk-kpi').textContent = left > 0 ? '⏱️ ' + Math.ceil(left) + 's' : '⏰ Trễ KPI ' + Math.ceil(-left) + 's';
+    $('mk-kpi').classList.toggle('late', left <= 0);
+  } else bar.classList.add('hidden');
+}
+
+/* ---------- bàn làm món (bảng dưới màn hình) ---------- */
+const MK = { tab:'', kp:null };
+const pcIsOpen = () => !$('mk').classList.contains('hidden') || !$('ck').classList.contains('hidden');
+function pcClose(){ $('mk').classList.add('hidden'); $('kp').classList.add('hidden'); $('ck').classList.add('hidden'); }
+function pcChoices(name, html, opts, cb){
+  dialog(name, html, () => {
+    $('choices').innerHTML = opts.map((t, i) => `<button class="ch" data-i="${i}"><span class="cur">›</span><span>${esc(t)}</span></button>`).join('');
+    [...$('choices').querySelectorAll('button')].forEach(b => b.onclick = e => { e.stopPropagation(); $('choices').innerHTML = ''; cb(+b.dataset.i); });
+  });
+}
+function pcOpen(pickIdx){
+  const run = RUN; if (!run || run.hold || inDialog()) return;
+  if (!run.cur && run.tickets.length > 1 && pickIdx === undefined){
+    const now = performance.now(); FACE = null;
+    pcChoices('🧾 ' + run.tickets.length + ' phiếu đang chờ', 'Em làm phiếu nào trước? Khách chờ lâu sẽ không vui đâu nha.',
+      run.tickets.map(o => '#' + o.no + ' · ' + o.dish.name + ' · ' + (o.where === 'in' ? '🍽️ bàn ' + (o.seat ? o.seat.no : '?') : '🛍️ mang về (đứng chờ)') + ' · chờ ' + Math.round((now - o.tq) / 1000) + 's' + (o.m2 ? ' 😠' : o.m1 ? ' 😐' : '')),
+      i => { if (RUN !== run) return; closeDialog(); pcOpen(i); });
+    return;
+  }
+  if (!run.cur){ const o = run.tickets.splice(pickIdx || 0, 1)[0]; if (!o) return; pcTickets(); run.cur = o; o.state = 'making'; o.added = []; o.vessel = ''; o.tries = o.tries || 0;
+    if (!o.t0) o.t0 = isExam() ? o.tq : performance.now(); }
+  const o = run.cur;
+  player.path = []; player.vel = null; player.root.position.set(wx(8), 0, wz(4)); player.face(new THREE.Vector3(wx(8), 0, wz(2)));
+  if (!o.cup){ o.cup = makeCup(o.vessel || 'Ly 500ml'); o.cup.visible = !!o.vessel; onBar(o.cup); }
+  camFocus = { root:{ position:new THREE.Vector3(wx(8), 0, wz(3.2)) } };
+  MK.tab = MK.tab || CAT_ORDER[0];
+  $('mk-ticket').innerHTML = `<b>🧾 Phiếu #${o.no}</b> · ${esc(o.dish.name)}<br><span class="w ${o.where}">${o.where === 'in' ? '🍽️ ĂN TẠI CHỖ' + (o.seat ? ' · Bàn ' + o.seat.no : '') : '🛍️ MANG VỀ'}</span> <span id="mk-kpi"></span>`;
+  $('mk-recipe').classList.toggle('hidden', isExam()); $('mk-rc').classList.add('hidden');
+  if (!isExam() && !o.seenRecipe){ o.seenRecipe = true; pcRecipe(true); }
+  pcRender(); $('mk').classList.remove('hidden');
+}
+function pcRecipe(show){
+  const o = RUN && RUN.cur; if (!o) return; const box = $('mk-rc');
+  if (show === undefined) show = box.classList.contains('hidden');
+  if (!show){ box.classList.add('hidden'); return; }
+  const d = o.dish, items = need(d, o.where);
+  box.innerHTML = `<b>📖 ${esc(d.name)}</b> — ${o.where === 'in' ? 'ăn tại chỗ' : 'mang về'} · ${esc(vesselFor(d, o.where))}<ol>${items.map(it => `<li>${emo(it.any || it.ing)} ${esc(it.ing)}: <b>${esc(qtyText(it.alts))}</b></li>`).join('')}</ol>` +
+    (d.rule ? `<div class="rule">🥥 ${d.rule === 'last' ? 'Cốt dừa luôn cho SAU CÙNG' : o.where === 'in' ? 'Tại chỗ: cốt dừa cho TRƯỚC' : 'Mang về: cốt dừa cho SAU CÙNG'}</div>` : '') + `<div class="rule">⏱️ KPI ${d.kpi}s · lệch định lượng tối đa ±10%</div>`;
+  box.classList.remove('hidden');
+}
+function pcShelfNames(){
+  const o = RUN.cur, all = Object.keys(PC.ings);
+  return RUN.ch.id === 'final' ? all : all.filter(n => PC.ings[n].groups[o.dish.group]);
+}
+function pcRender(){
+  const o = RUN.cur; if (!o) return;
+  const want = vesselFor(o.dish, o.where), hint = !isExam();
+  $('mk-ves').innerHTML = vesselOptions().map(v => `<button class="v ${o.vessel === v ? 'on' : ''}" data-v="${esc(v)}">${vesselIcon(v)} ${esc(v)}${hint && v === want ? ' <i>SOP</i>' : ''}</button>`).join('');
+  [...$('mk-ves').querySelectorAll('button')].forEach(b => b.onclick = () => pcVessel(b.dataset.v));
+  const names = pcShelfNames(), cats = CAT_ORDER.filter(c => names.some(n => cat(n) === c));
+  if (!cats.includes(MK.tab)) MK.tab = cats[0];
+  $('mk-tabs').innerHTML = cats.map(c => `<button class="${c === MK.tab ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  [...$('mk-tabs').querySelectorAll('button')].forEach(b => b.onclick = () => { MK.tab = b.dataset.c; pcRender(); });
+  $('mk-shelf').innerHTML = names.filter(n => cat(n) === MK.tab).sort((a, b) => a.localeCompare(b, 'vi')).map(n => {
+    const sw = swatch(n), e = emo(n);
+    return `<button data-n="${esc(n)}">${sw ? `<i class="sw" style="background:${sw}"></i>` : `<i class="em">${e || '🥄'}</i>`}<span>${esc(n)}</span></button>`;
+  }).join('');
+  [...$('mk-shelf').querySelectorAll('button')].forEach(b => b.onclick = () => pcPick(b.dataset.n));
+  $('mk-added').innerHTML = o.added.length ? o.added.map((a, i) => `<span>${i + 1}. ${esc(a.ing)}${a.qty == null ? '' : ' ' + fmt(a.qty) + ' ' + esc(a.u)}</span>`).join('') : '<span class="e">Chưa có gì — lấy ly/tô rồi chọn nguyên liệu</span>';
+  $('mk-added').scrollLeft = 99999;
+}
+function pcVessel(v){
+  const o = RUN.cur; if (o.added.length && o.vessel !== v){ toast('Đã cho nguyên liệu rồi — bấm ↩ bỏ hết trước khi đổi ly/tô'); return; }
+  o.vessel = v; SFX.tick();
+  const old = o.cup; o.cup = makeCup(v); onBar(o.cup); cupFree(old);
+  pcRender();
+}
+function pcPick(n){
+  const o = RUN.cur; if (!o) return;
+  if (!o.vessel){ toast('Lấy ly/tô trước nha 🥤'); $('mk-ves').classList.remove('flash'); void $('mk-ves').offsetWidth; $('mk-ves').classList.add('flash'); return; }
+  const info = PC.ings[n];
+  if (!info.any){ pcAdd({ ing:n, qty:null, u:'' }); return; }
+  let unit = '';
+  if (!isExam()){ const it = o.dish.items.find(x => ingMatch(x, n)); unit = (it && readable(it.alts)[0] && readable(it.alts)[0].u) || info.unit || ''; }
+  MK.kp = { ing:n, val:'', unit };
+  { const it = !isExam() && need(o.dish, o.where).find(x => ingMatch(x, n)); $('kp-hint').textContent = it ? '📖 Công thức: ' + qtyText(it.alts) + (readable(it.alts).length ? '' : ' → bấm "Vừa đủ"') : ''; }
+  $('kp-name').innerHTML = (swatch(n) ? `<i class="sw" style="background:${swatch(n)}"></i>` : (emo(n) || '🥄')) + ' ' + esc(n);
+  kpRender(); $('kp').classList.remove('hidden');
+}
+function kpRender(){
+  const k = MK.kp; $('kp-val').textContent = k.val === '' ? '0' : k.val; $('kp-unit').textContent = k.unit || 'đơn vị?'; $('kp-unit').classList.toggle('none', !k.unit);
+  $('kp-units').innerHTML = UNITS.map(u => `<button class="${u === k.unit ? 'on' : ''}" data-u="${u}">${u}</button>`).join('');
+  [...$('kp-units').querySelectorAll('button')].forEach(b => b.onclick = () => { k.unit = b.dataset.u; kpRender(); });
+}
+function kpKey(key){
+  const k = MK.kp; if (!k) return; const v = k.val; let nx = v;
+  if (key === 'fill'){ $('kp').classList.add('hidden'); pcAdd({ ing:k.ing, qty:null, u:'' }); return; }
+  if (key === 'del') nx = v.slice(0, -1);
+  else if (key === ',') { if (!v.includes(',')) nx = (v || '0') + ','; }
+  else if (key === 'half') { nx = !v || v === '0' ? '0,5' : !v.includes(',') ? v + ',5' : /,$/.test(v) ? v + '5' : v; }
+  else nx = (v === '0' ? '' : v) + key;
+  if (nx.length > 7) return; k.val = nx; kpRender(); SFX.tick();
+}
+function kpOk(){
+  const k = MK.kp, q = numv(k.val);
+  if (!(q > 0)){ toast('Nhập số lượng — hoặc bấm "Vừa đủ" nếu công thức ghi vừa đủ', 2600); return; }
+  if (!k.unit){ toast('Chọn đơn vị: g, ml, viên, vá…'); return; }
+  $('kp').classList.add('hidden'); pcAdd({ ing:k.ing, qty:q, u:k.unit });
+}
+function pcAdd(a){
+  const o = RUN && RUN.cur; if (!o || !o.cup) return; o.added.push(a); cupAdd(o.cup, layerColor(a.ing)); SFX.tick(); vibrate(10);
+  if (!isExam() && !need(o.dish, o.where).some(it => ingMatch(it, a.ing))) toast('🤔 Món này không có ' + a.ing + ' — bấm ↩ để bỏ ra', 2200);
+  pcRender();
+}
+function pcUndo(){ const o = RUN && RUN.cur; if (!o || !o.added.length) return; o.added.pop(); cupPop(o.cup); SFX.tick(); pcRender(); }
+function pcServe(){
+  const run = RUN, o = run && run.cur; if (!o) return;
+  if (!o.vessel){ toast('Lấy ly/tô trước nha 🥤'); return; }
+  if (!o.added.length){ toast('Chưa cho gì vào mà 😅'); return; }
+  pcClose(); camFocus = null;
+  const g = grade({ dish:o.dish, where:o.where, vessel:o.vessel, added:o.added }), exam = isExam();
+  const sec = (performance.now() - o.t0) / 1000, kpi = gameKpi(o.dish, o.where), late = exam && sec > kpi;
+  const first = o.tries === 0; o.tries++;
+  const bad = g.lines.filter(l => !l.ok);
+  if (first){
+    run.results.push({ dish:o.dish, where:o.where, ok:g.ok, late, sec, err:bad.map(l => l.text + (l.sub ? ' (' + l.sub.replace('Chuẩn: ', 'chuẩn ') + ')' : '')).slice(0, 4).join('; ') });
+    if (!g.ok) run.mistakes.push({ q:'Phiếu #' + o.no + ' · ' + o.dish.name + ' (' + (o.where === 'in' ? 'tại chỗ' : 'mang về') + ')',
+      your:bad.map(l => l.text).join('; '), right:bad.map(l => l.sub).filter(Boolean).join('; ') || 'Xem công thức', why:'', src:o.dish.code });
+  }
+  let msg, next;
+  if (g.ok){
+    o.served = true;
+    if (first){ run.ok++; run.streak++; run.best = Math.max(run.best, run.streak); }
+    const bonus = exam ? Math.round(Math.max(0, 1 - sec / kpi) * 60) : 0;
+    const gain = first ? Math.round((late ? 60 : 100 + bonus) * (1 + Math.min(run.streak - 1, 10) * 0.1)) : 20;
+    run.score += gain; SFX.ok(); setTimeout(SFX.coin, 150); vibrate(20); player.cheer = 0.8;
+    const sc = player.root.position.clone().setY(1.6).project(camera); popAt((sc.x + 1) / 2 * innerWidth, (1 - sc.y) / 2 * innerHeight, '+' + gain);
+    msg = '<b>' + (late ? '✅ Đúng SOP nhưng trễ KPI (' + Math.round(sec) + 's / ' + kpi + 's)' : pick(['Chuẩn công thức! 💯', 'Đúng SOP luôn! 🍧', 'Ngon lành! ✨'])) + '  +' + gain + '</b>\n' +
+          g.lines.map(l => '✅ ' + l.text).slice(0, 6).join('\n') + '\n👉 Cầm món ra <b>khu ra món</b>, đưa cho bạn <b>Phục vụ</b> nha!';
+    next = () => pcCheck(run, o);
+  } else if (!exam){
+    run.streak = 0; if (first) run.wrong++; SFX.bad(); vibrate([60, 40, 60]);
+    msg = '❌ Chưa đúng SOP:\n' + bad.slice(0, 5).map(l => '• ' + l.text + (l.sub ? ' → <b>' + l.sub + '</b>' : '')).join('\n') + (bad.length > 5 ? '\n…và ' + (bad.length - 5) + ' lỗi nữa' : '') + '\nLàm lại món này nha! (bấm 📖 Công thức để xem)';
+    next = () => { o.added = []; o.vessel = ''; cupFree(o.cup); o.cup = null; o.seenRecipe = false; pcOpen(); };
+  } else {
+    o.served = true; run.wrong++; run.hearts--; run.streak = 0; SFX.bad(); vibrate([60, 40, 60]);
+    msg = '❌ Món chưa đạt SOP  −1 ❤️\n' + bad.map(l => '• ' + (l.label === 'Ly/tô' ? 'Sai ly/tô' : l.label === 'Thứ tự cốt dừa' ? 'Sai thứ tự cốt dừa' : l.text.split(':')[0])).join('\n') +
+          (run.hearts <= 0 ? '\n💔 Hết tim rồi…' : '\nChị Chè làm lại món này cho khách. Em làm phiếu tiếp theo nha! (đáp án ở bảng kết quả)');
+    next = () => { cupFree(o.cup); o.cup = makeCup(vesselFor(o.dish, o.where)); need(o.dish, o.where).forEach(it => cupAdd(o.cup, layerColor(it.ing))); onBar(o.cup); pcDone(run, o, true); };
+  }
+  updateHud();
+  FACE = 'che'; dialog(g.ok ? 'Chị Chè' : 'Chị Chè nhắc', msg, null, () => { if (RUN !== run) return; closeDialog(); if (run.hearts <= 0){ finish(); return; } next(); });
+}
+const wJob = (run, fn) => (run.wq = run.wq.then(() => (RUN === run && !run.over) ? fn() : 0).catch(() => {}));
+function pcWaiterCome(run){ const w = pcStaff.waiter; wJob(run, async () => { await walk(w, [11, 5]); if (RUN !== run) return; w.face(player.root.position); w.emote('🙋', 0, '#fff7c2'); }); }
+let pcDrip = null;
+const dropDrip = () => { if (pcDrip){ scene.remove(pcDrip); pcDrip.material.map.dispose(); pcDrip.material.dispose(); pcDrip = null; } };
+function pcCheck(run, o){
+  const spill = Math.random() < 0.35, out = o.where === 'out';
+  dropDrip(); if (spill){ pcDrip = emojiSprite('💦'); pcDrip.scale.set(0.35, 0.35, 1); pcDrip.position.set(wx(8), 1.45, wz(3) + 0.18); scene.add(pcDrip); }
+  const items = [
+    { t:'🧾 Đối lại phiếu #' + o.no + ': ' + o.dish.name + ' · ' + (out ? 'mang về' : 'bàn ' + (o.seat ? o.seat.no : '')) },
+    { t:out ? '🛍️ Mang về: đậy nắp kín, không rỉ nước' : '👀 Topping đủ, nhìn đẹp mắt như hình menu' },
+    spill ? { t:'🧽 Miệng ly/tô dính chè tràn — lau sạch!', warn:true } : { t:'✨ Miệng ly/tô sạch sẽ, không dính' }
+  ];
+  const done = new Set();
+  const draw = () => {
+    $('ck-list').innerHTML = items.map((it, i) => `<button class="${done.has(i) ? 'on' : it.warn ? 'warn' : ''}" data-i="${i}"><span class="b">${done.has(i) ? '✓' : ''}</span><span>${esc(it.t)}</span></button>`).join('');
+    [...$('ck-list').querySelectorAll('button')].forEach(b => b.onclick = () => { const i = +b.dataset.i; done.add(i); SFX.tick(); vibrate(8);
+      if (items[i].warn){ dropDrip(); items[i].t = '✨ Đã lau sạch miệng ly/tô'; } draw(); });
+    $('ck-ok').disabled = done.size < items.length;
+  };
+  $('ck-ok').onclick = () => { if (done.size < items.length || RUN !== run) return; $('ck').classList.add('hidden'); dropDrip();
+    run.hold = o; holdCup(player, o.cup); pcWaiterCome(run); };
+  $('ck').classList.remove('hidden'); draw();
+}
+function pcGive(){
+  const run = RUN, o = run && run.hold; if (!o || inDialog()) return;
+  const w = pcStaff.waiter, no = o.seat ? o.seat.no : 1;
+  const right = 'Phiếu #' + o.no + ': ' + o.dish.name + ' — ' + (o.where === 'in' ? 'BÀN ' + no + ' nha em!' : 'MANG VỀ, khách đứng chờ ở quầy nha em!');
+  const wrong2 = 'Phiếu #' + o.no + ': ' + o.dish.name + ' — ' + (o.where === 'in' ? 'BÀN ' + (no % 4 + 1) + ' nha em!' : 'bưng ra BÀN ' + (o.no % 4 + 1) + ' nha em!');
+  const opts = shuffle([right, 'Xong rồi nè, bưng ra đi em!', wrong2]);
+  FACE = null;
+  pcChoices('🤲 Đưa món cho Phục vụ', 'Em nói gì khi đưa món để bạn phục vụ bưng đúng khách?', opts, i => {
+    if (RUN !== run || run.hold !== o) return; closeDialog();
+    run.calls = (run.calls || 0) + 1;
+    if (opts[i] === right){
+      run.callOk = (run.callOk || 0) + 1; run.score += 20; updateHud(); SFX.coin(); player.cheer = 0.5;
+      pcSay(w, 'Dạ phiếu #' + o.no + ', ' + (o.where === 'in' ? 'bàn ' + no : 'mang về') + ' — em bưng liền! 🏃', 1800);
+    } else {
+      SFX.bad(); vibrate([40, 30, 40]);
+      pcSay(w, o.where === 'in' ? 'Ủa món này bàn mấy vậy chị? 😅' : 'Món này tại chỗ hay mang về chị? 😅', 2200);
+      toast('💡 Đưa món phải nói SỐ PHIẾU + TÊN MÓN + BÀN/MANG VỀ để phục vụ không bưng nhầm', 3600);
+      run.mistakes.push({ q:'Đưa món phiếu #' + o.no + ' cho phục vụ', your:opts[i], right, why:'Nói rõ số phiếu, tên món và bàn số/mang về để phục vụ bưng đúng khách.' });
+    }
+    w.clearBubble(); holdCup(w, o.cup); run.hold = null;
+    pcDone(run, o, false);
+  });
+}
+function pcSummary(r){
+  const R = r.results, n = R.length, inN = R.filter(x => x.where === 'in').length, ok = R.filter(x => x.ok).length, onTime = R.filter(x => x.ok && !x.late).length;
+  return `<div class="cert shift">☕ <b>Tổng kết ca của em</b><br>🧾 Làm ${n} món: ${inN} tại chỗ · ${n - inN} mang về<br>✅ Đúng công thức ngay lần đầu: <b>${ok}/${n}</b>` +
+    (r.mode === 'thi' || r.ch.id === 'final' ? `<br>⏱️ Kịp giờ KPI: <b>${onTime}/${n}</b>` : '') +
+    (r.calls ? `<br>📣 Đưa món nói rõ phiếu + bàn: <b>${r.callOk || 0}/${r.calls}</b>` : '') +
+    `<br>😍 Khách vui tặng quà: <b>${r.happy || 0}</b>${r.angry ? ' · 😠 khách chờ lâu: ' + r.angry : ''}<br><i>Mỗi ly đúng công thức, ra đúng bàn là một khách muốn quay lại HAMICHEE. Cảm ơn em! 💚</i></div>`;
+}
+// món rời quầy (phục vụ bưng đi) → tính xong phiếu, gọi khách tiếp
+async function pcDone(run, o, remade){
+  run.cur = null; run.i++; o.state = 'done'; updateHud();
+  if (!run.rush && run.i < run.qs.length) setTimeout(() => { if (RUN === run) pcSpawn(); }, 600);
+  const w = pcStaff.waiter; let ok = false;
+  await wJob(run, async () => {
+  if (remade){ await walk(w, [11, 5]); if (RUN !== run) return; holdCup(w, o.cup); }
+  const target = o.where === 'in' ? (o.seat ? o.seat.srv : [7, 8]) : [o.outAt[0] - 1, o.outAt[1] - 1];
+  await walk(w, target); if (RUN !== run) return;
+  w.face(o.cust.root.position); o.cust.face(w.root.position);
+  if (o.where === 'in' && o.seat){ if (o.cup.parent) o.cup.parent.remove(o.cup); o.cup.position.set(wx(o.seat.table[0]), 0.78, wz(o.seat.table[1])); scene.add(o.cup); }
+  else holdCup(o.cust, o.cup);
+  if (o.m2){ run.angry = (run.angry || 0) + 1; o.cust.emote('😕', 1600); pcSay(o.cust, 'Hơi lâu nha em…', 1500); }
+  else if (!remade && o.tries === 1){ run.happy = (run.happy || 0) + 1; o.cust.emote('😍', 1600); o.cust.cheer = 0.9; giveGift(o.cust, 'customer'); }
+  else o.cust.emote(remade ? '🙂' : '😊', 1400);
+  setTimeout(() => { if (RUN === run) pcSay(w, o.where === 'in' ? 'Dạ ' + o.dish.name + ' của bàn ' + (o.seat ? o.seat.no : '') + ' đây ạ, chúc mình ngon miệng!' : 'Dạ ' + o.dish.name + ' mang về của mình đây ạ, cảm ơn mình đã ghé HAMICHEE!', 2200); }, o.m2 ? 900 : 0);
+  w.goTo(WAIT_W); ok = true;
+  });
+  if (!ok || RUN !== run) return;
+  if (run.i >= run.qs.length) setTimeout(() => { if (RUN === run && !run.over) finish(); }, 1600);
+  await wait(o.where === 'in' ? 6000 : 1500); if (RUN !== run) return;
+  delete run.seatsUsed[o.seat ? o.seat.no : 'o' + o.no];
+  o.cust.goTo(HOME.customer, () => { cupFree(o.cup); o.cust.remove(); });
+}
+function pcSend(r, quit){
+  const name = playerName(); if (!name) return;
+  const R = r.results, n = R.length, ok = R.filter(x => x.ok).length, exam = r.mode === 'thi' || r.ch.id === 'final';
+  outboxAdd({ action:'train', name, mode:(exam ? 'Thi' : 'Học') + (quit ? ' (bỏ dở)' : ''), level:r.ch.id === 'final' ? 'Giờ cao điểm' : r.ch.name, task:r.calls ? 'Đưa món chuẩn ' + (r.callOk || 0) + '/' + r.calls + ' · khách vui ' + (r.happy || 0) + (r.angry ? ' · chờ lâu ' + r.angry : '') : '',
+    orders:n, correct:ok, onTime:R.filter(x => x.ok && !x.late).length, score:r.score, avgSec:n ? Math.round(R.reduce((s, x) => s + x.sec, 0) / n) : 0,
+    mistakes:R.filter(x => !x.ok || x.late).map(x => x.dish.name + ' – ' + (x.where === 'in' ? 'tại chỗ' : 'mang về') + ': ' + (x.err || 'trễ KPI')).join(' | ').slice(0, 900),
+    app:appName() + ' · 3D', id:'pc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at:Date.now(),
+    detail:R.map(x => ({ code:x.dish.code, name:x.dish.name, where:x.where, ok:x.ok, onTime:!x.late, sec:Math.round(x.sec), err:x.err })) });
+  flushOutbox();
+}
+function pcHandbook(){
+  const ds = RUN.ch.dishes || [];
+  showPanel(`<button class="x" id="back">✕</button><h2 class="ttl">📒 Công thức: ${esc(RUN.ch.name)}</h2><ul class="learn">${PC_LEARN.map(l => '<li>' + esc(l) + '</li>').join('')}</ul>` +
+    ds.map(d => `<div class="chap"><b>${esc(d.name)}</b> <small style="color:#5b6280">· ${esc(d.vessel)} · KPI ${d.kpi}s${d.rule ? ' · 🥥 ' + (d.rule === 'last' ? 'cốt dừa sau cùng' : 'tại chỗ trước / mang về sau') : ''}</small>
+      <ol style="margin:6px 0 0;padding-left:20px;font-size:14px">${d.items.map(it => `<li>${esc(it.ing)}: <b>${esc(qtyText(it.alts))}</b>${it.only ? ' <i>(' + (it.only === 'in' ? 'chỉ tại chỗ' : 'chỉ mang về') + ')</i>' : ''}</li>`).join('')}</ol></div>`).join(''));
+  $('back').onclick = hidePanel;
+}
+$('mk-recipe').onclick = () => pcRecipe();
+$('mk-undo').onclick = pcUndo;
+$('mk-serve').onclick = pcServe;
+$('mk-hide').onclick = () => { pcClose(); camFocus = null; };
+[...document.querySelectorAll('#kp-keys button')].forEach(b => b.onclick = () => kpKey(b.dataset.k));
+$('kp-ok').onclick = kpOk;
+$('kp-cancel').onclick = () => $('kp').classList.add('hidden');
+
 /* ---------- bỏ ra ngoài khi đang thi ---------- */
 let hiddenAt = 0, hiddenPerf = 0;
 document.addEventListener('visibilitychange', () => {
-  if (!RUN || RUN.over || !isExam()) return;
+  if (!RUN || RUN.over) return;
   if (document.hidden){ hiddenAt = Date.now(); hiddenPerf = performance.now(); return; }
+  if (RUN.pc && hiddenPerf){ const dd = performance.now() - hiddenPerf; RUN.qs.forEach(o => { if (o.tq && o.state !== 'done') o.tq += dd; }); if (RUN.cur && RUN.cur.t0) RUN.cur.t0 += dd; RUN.nextAt += dd; }
+  if (!isExam()){ hiddenAt = 0; hiddenPerf = 0; return; }
   if (RUN.qEnd && hiddenPerf) RUN.qEnd += performance.now() - hiddenPerf;
   if (hiddenAt && Date.now() - hiddenAt > 3000){
     RUN.leftTab++; RUN.hearts--; updateHud(); SFX.bad();
@@ -1038,7 +1685,8 @@ function deptMenu(){
   }).join('');
   showPanel(`<h2 class="ttl">Chọn bộ phận</h2><p class="sub">Chào <b>${esc(playerName())}</b>! Mỗi bộ phận có nhiều màn. <b>Học</b> trước (được giải thích), đạt 2★ thì mở <b>Thi</b> (có giờ, 3 tim). Qua hết các màn Thi thì mở <b>Sát hạch</b> lấy huy hiệu.</p>
     ${cards}
-    <button class="dept" onclick="location.href='index.html'"><span class="e" style="background:#00783E22">🍧</span><span><b>Pha chế</b><small>Game Tiệm Chè Hami — làm món theo SOP (Học + Thi riêng)</small></span><span class="pr">Mở ›</span></button>`);
+    ${PC ? '' : `<button class="dept" id="pc-load"><span class="e" style="background:#0b8f8a22">🧋</span><span><b>Pha chế</b><small>Cần mạng để tải công thức lần đầu — bấm để thử lại</small></span><span class="pr">⏳</span></button>`}`);
+  if ($('pc-load')) $('pc-load').onclick = () => { toast('Đang tải công thức…'); call({ action:'recipes' }).then(res => { if (res && res.ok && Array.isArray(res.rows) && res.rows.length > 1){ saveJSON(PC_ROWS, res.rows); if (!RUN) pcLoad(res.rows); } if (RUN || !$('pc-load')) return; if (PC) deptMenu(); else toast('Chưa tải được — kiểm tra mạng nha'); }); };
   [...document.querySelectorAll('.dept[data-d]')].forEach(b => b.onclick = () => chapterMenu(b.dataset.d));
 }
 function chapterMenu(deptId){
@@ -1047,11 +1695,11 @@ function chapterMenu(deptId){
     const s = chState(d.id, c.id), open = thiOpen(d.id, c.id);
     return `<div class="chap"><div class="hd"><span class="e">${c.emoji}</span><span><b>${esc(c.name)}</b><small>${esc(c.sub || '')}</small></span></div>
       <div class="row"><button data-c="${c.id}" data-m="hoc">📖 Học<span>${s.hoc ? '★'.repeat(s.hoc) + '☆'.repeat(3 - s.hoc) : 'chưa học'}</span></button>
-      <button class="thi ${open ? '' : 'lock'}" data-c="${c.id}" data-m="thi" ${open ? '' : 'data-lock="1"'}>${open ? '⏱️ Thi' : '🔒 Thi'}<span>${s.pass ? '✅ ' + '★'.repeat(s.thi) : open ? Math.min(10, c.q.length) + ' tình huống · 3 tim' : 'Học đạt 2★ để mở'}</span></button></div></div>`;
+      <button class="thi ${open ? '' : 'lock'}" data-c="${c.id}" data-m="thi" ${open ? '' : 'data-lock="1"'}>${open ? '⏱️ Thi' : '🔒 Thi'}<span>${s.pass ? '✅ ' + '★'.repeat(s.thi) : open ? (d.pc ? '6 món · có KPI · 3 tim' : Math.min(10, c.q.length) + ' tình huống · 3 tim') : 'Học đạt 2★ để mở'}</span></button></div></div>`;
   }).join('');
   showPanel(`<button class="x" id="back">‹</button><h2 class="ttl">${d.emoji} ${esc(d.name)}</h2><p class="sub">${esc(d.intro)}</p>
     ${rows}
-    <div class="chap final"><div class="hd"><span class="e">🏆</span><span><b>Sát hạch cuối</b><small>20 tình huống trộn tất cả màn · đúng ≥ 18/20 · 3 tim</small></span></div>
+    <div class="chap final"><div class="hd"><span class="e">${d.pc ? '🔥' : '🏆'}</span><span><b>${d.pc ? 'Giờ cao điểm (sát hạch)' : 'Sát hạch cuối'}</b><small>${d.pc ? '8 món trộn mọi nhóm, khách tới liên tục, phiếu dồn · đúng ≥ 7/8 · 3 tim' : '20 tình huống trộn tất cả màn · đúng ≥ 18/20 · 3 tim'}</small></span></div>
       <div class="row" style="grid-template-columns:1fr"><button class="thi ${fo ? '' : 'lock'}" data-c="final" data-m="thi" ${fo ? '' : 'data-lock="1"'}>${fin ? '🏅 Đã đạt — thi lại' : fo ? '🏆 Vào Sát hạch' : '🔒 Qua hết các màn Thi để mở'}<span>${fin ? 'Ngày đạt: ' + fin.date : ''}</span></button></div></div>
     ${d.practice ? `<a class="btn w" href="${d.practice.href}" style="text-decoration:none;text-align:center">🎮 ${esc(d.practice.label)}</a>` : ''}`);
   $('back').onclick = deptMenu;
@@ -1070,6 +1718,7 @@ function showResult(r, stars, pass){
   showPanel(`<div style="text-align:center"><h2 class="ttl">${exam ? (r.ch.id === 'final' ? '🏆 ' : '⏱️ ') : '📖 '}${esc(title)}</h2>${head}<div class="stars">${starStr(stars)}</div></div>
     ${cert}
     <div class="stat"><div><b>${r.ok}/${total}</b>Đúng</div><div><b>🪙 ${r.score}</b>Điểm</div><div><b>🔥 ${r.best}</b>Combo cao</div></div>
+    ${r.pc ? pcSummary(r) : ''}
     ${r.gifts.length ? `<div class="cert" style="padding:10px"><b>🎁 Khách tặng em ${r.gifts.length} món quà</b><div style="font-size:22px;margin-top:4px">${giftLine(r.gifts)}</div></div>` : ''}
     ${exam && !pass ? `<p class="sub">${r.hearts <= 0 ? 'Hết 3 tim rồi.' : ''} Ôn lại phần dưới rồi thi lại nha — mỗi lần thi là bộ tình huống khác.</p>` : ''}
     ${!exam && pass ? `<p class="sub">Giỏi lắm! Màn <b>Thi</b> của "${esc(title)}" đã mở 🔓</p>` : ''}
@@ -1085,7 +1734,7 @@ function cleanupRun(){
   flyers.splice(0).forEach(f => { scene.remove(f.sp); f.sp.material.map.dispose(); f.sp.material.dispose(); });
   if (NPC){ const a = NPC.actor; if (a !== trainer) a.remove(); if (NPC.group) NPC.group.forEach(g => g.remove()); NPC = null; }
   actors.filter(a => a.temp).forEach(a => a.remove());
-  RUN = null; stopTimer(); closeDialog(); $('hud').classList.add('hidden'); $('talk').classList.add('hidden'); $('goto').classList.add('hidden');
+  RUN = null; pcTeardown(); pcTickets(); stopTimer(); closeDialog(); $('hud').classList.add('hidden'); $('talk').classList.add('hidden'); $('goto').classList.add('hidden');
   trainer.clearBubble(); trainer.goTo(HOME.trainer); renderBar();
 }
 function quitRun(){
@@ -1109,7 +1758,7 @@ function badgeScreen(){
   $('back').onclick = deptMenu;
 }
 function handbook(){
-  if (!RUN) return; const ch = RUN.ch;
+  if (!RUN) return; if (RUN.pc) return pcHandbook(); const ch = RUN.ch;
   const list = ch.id === 'final' ? RUN.dept.chapters.flatMap(c => c.learn) : ch.learn;
   showPanel(`<button class="x" id="back">✕</button><h2 class="ttl">📒 Sổ tay: ${esc(ch.name)}</h2><ul class="learn">${list.map(l => '<li>' + esc(l) + '</li>').join('')}</ul>`);
   $('back').onclick = hidePanel;
@@ -1139,8 +1788,8 @@ function bgmSync(){ try { if (muted || document.hidden) BGM.pause(); else if (BG
 document.addEventListener('visibilitychange', bgmSync);
 function toggleMute(){ muted = !muted; store(K.mute, muted ? '1' : '0'); renderBar(); bgmSync(); if (!muted) SFX.ok(); }
 function ensureAudio(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); bgmRoute(); } catch(e){} bgmSync(); }
-$('talk').onclick = () => { ensureAudio(); openTalk(); };
-$('goto').onclick = () => { ensureAudio(); walkToNPC(); };
+$('talk').onclick = () => { ensureAudio(); if (RUN && RUN.pc) pcAct(); else openTalk(); };
+$('goto').onclick = () => { ensureAudio(); if (RUN && RUN.pc) pcGo(); else walkToNPC(); };
 $('panel').addEventListener('click', e => { if (e.target === $('panel') && RUN && !RUN.over) hidePanel(); });
 
 /* =====================================================================
@@ -1160,7 +1809,8 @@ function loop(){
   if (marker.visible){ marker.scale.multiplyScalar(0.96); if (marker.scale.x < 0.5 || !player.path.length) marker.visible = false; }
   if (scene.userData.fish){ scene.userData.fish.rotation.y += dt * 0.6; }
   // nút Nói / Đi tới
-  if (RUN && NPC && NPC.state === 'wait' && !inDialog()){
+  if (RUN && RUN.pc) pcButtons();
+  else if (RUN && NPC && NPC.state === 'wait' && !inDialog()){
     const near = nearNPC();
     $('talk').classList.toggle('hidden', !near);
     const g = $('goto'); g.classList.toggle('hidden', near || NPC.autoTalk);
@@ -1192,8 +1842,8 @@ titleScreen();
 })();
 flushOutbox();
 // cập nhật danh sách nhân viên từ Google Sheet (dùng chung với game pha chế)
-call({ action:'recipes' }).then(res => { if (res && res.ok && Array.isArray(res.staff)){ saveJSON(K.staff, res.staff); if (!RUN && $('t-name') && !$('t-name2').value && document.activeElement !== $('t-name2')) titleScreen(); } });
-window.__THI = { run:() => RUN, npc:() => NPC, startRun, judge, openTalk, walkToNPC, player, trainer, astar, T, tileOf,
+call({ action:'recipes' }).then(res => { if (res && res.ok && Array.isArray(res.rows) && res.rows.length > 1){ saveJSON(PC_ROWS, res.rows); if (!RUN) pcLoad(res.rows); } if (res && res.ok && Array.isArray(res.staff)){ saveJSON(K.staff, res.staff); if (!RUN && $('t-name') && !$('t-name2').value && document.activeElement !== $('t-name2')) titleScreen(); } });
+window.__THI = { pc:() => PC, pcOpen, pcPick, pcAdd, pcServe, pcGive, pcAct, pcGo, kpKey, kpOk, run:() => RUN, npc:() => NPC, startRun, judge, openTalk, walkToNPC, player, trainer, astar, T, tileOf,
   tick(sec){ for (let k = 0; k < sec * 30; k++) for (const a of actors) if (!a.dead) a.update(1 / 30); } };
 </script>
 </body>
