@@ -1,6 +1,6 @@
 // HAMICHEE nội bộ: luôn lấy bản mới trên mạng; mất mạng (hoặc mạng treo quá 6 giây) thì dùng bản đã lưu.
-var CACHE = 'hami-noibo-v4';
-var CORE = ['./', 'index.html', 'quan-ly.html', 'ca-thu-ngan.html', 'thi.html', 'thi-data.js?v=1', 'vendor/three.module.min.js', 'manifest.webmanifest', 'assets/vo-che-sprite.webp?v=3', 'assets/icon-192.png'];
+var CACHE = 'hami-noibo-v5';
+var CORE = ['./', 'index.html', 'quan-ly.html', 'ca-thu-ngan.html', 'thi.html', 'thi-data.js?v=2', 'vendor/three.module.min.js', 'assets/thi/bia.webp', 'assets/thi/che.webp', 'manifest.webmanifest', 'assets/vo-che-sprite.webp?v=3', 'assets/icon-192.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   // lưu sẵn ngay lần đầu mở, để lần sau mất mạng vẫn vào được game
@@ -18,7 +18,7 @@ function fromCache(r) {
 }
 self.addEventListener('fetch', function (e) {
   var r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return; // Google Sheet calls go straight through
+  if (r.method !== 'GET' || r.headers.has('range') || new URL(r.url).origin !== self.location.origin) return; // Google Sheet calls go straight through
   e.respondWith(new Promise(function (resolve) {
     var done = false;
     var t = setTimeout(function () { // Wi-Fi quán có sóng mà không có internet: đừng để treo
