@@ -177,6 +177,7 @@
   #mk-tabs button.on{ background:var(--navy2); color:#fff; }
   #mk-shelf{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:6px; overflow-y:auto; min-height:70px; max-height:27vh; padding:2px; }
   #mk-shelf button{ display:flex; flex-direction:column; align-items:center; gap:2px; border:2px solid #c9d3ee; border-radius:10px; background:#fff; padding:6px 3px; font-size:12px; font-weight:700; line-height:1.2; box-shadow:0 2px 0 #c9d3ee; }
+  #mk-shelf button.out{ opacity:.4; text-decoration:line-through; }
   #mk-shelf button:active{ transform:translateY(2px); box-shadow:none; }
   i.em{ font-style:normal; font-size:22px; } i.sw{ display:inline-block; width:22px; height:22px; border-radius:6px; border:2px solid rgba(0,0,0,.2); flex:none; }
   .mk-cup{ font-size:13px; flex:none; } #mk-added{ display:flex; gap:5px; overflow-x:auto; margin-top:3px; }
@@ -257,7 +258,7 @@
 <div id="toast"></div>
 <div id="fade"><span>🍧</span></div>
 
-<script src="thi-data.js?v=2"></script>
+<script src="thi-data.js?v=3"></script>
 <script type="module">
 import * as THREE from './vendor/three.module.min.js';
 
@@ -288,7 +289,7 @@ function call(payload){
   ]);
 }
 let flushing = false;
-function outboxAdd(p){ const b = loadJSON(K.outbox, []); b.push(p); saveJSON(K.outbox, b.slice(-40)); }
+function outboxAdd(p){ const b = loadJSON(K.outbox, []).filter(x => !p.id || x.id !== p.id); b.push(p); saveJSON(K.outbox, b.slice(-150)); }
 function flushOutbox(){
   if (flushing) return;
   const p = loadJSON(K.outbox, [])[0]; if (!p) return;
@@ -1204,7 +1205,7 @@ function judge(ok, your, right){
     if (!q._again) RUN.mistakes.push({ q:q.q.replace(/\n/g, ' '), your:String(your || ''), right:String(right || ''), why:q.why || '', src:q.src || '' });
   }
   updateHud();
-  if (!q.change) bookMark(q._dept || RUN.dept.id, qKey(q), ok, { ch:q._ch, q:String(q.q).replace(/\n/g, ' ').slice(0, 160), right:String(right || '').slice(0, 200), why:q.why || '' });
+  if (!q.change && !(ok && q._again)) bookMark(q._dept || RUN.dept.id, qKey(q), ok, { ch:q._ch, q:String(q.q).replace(/\n/g, ' ').slice(0, 160), right:String(right || '').slice(0, 200), why:q.why || '' });
   const why = q.why ? '\n' + q.why + (q.src ? '  (SOP: ' + q.src + ')' : '') : '';
   let msg;
   if (ok) msg = '<b>' + (q._again ? 'Sửa được lỗi rồi! 💪' : pick(PRAISE)) + '  +' + gain + '</b>' + (exam ? '' : why);
@@ -1536,7 +1537,7 @@ function pcOrders(dept, chId, mode){
   let pool, n;
   if (chId === 'final'){ pool = PC.dishes; n = 8; }
   else if (chId === 'shift'){ const sp = shiftStage().pc, L = shuffle(PC.dishes.slice()).slice(0, sp.n).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 }));
-    if (sp.out && L[1]){ const X = outIng(L[1].dish); if (X) L[1].outOf = X; } return L; }
+    if (sp.out && L[1]){ const X = outIng(L[1].dish); if (X){ L[1].outOf = X; for (let k = 2; k < L.length; k++) if (L[k].dish.items.some(it => it.ing === X)) L[k].dish = altDish(L[k].dish, X); } } return L; }
   else if (chId === 'review'){ const ks = new Set(bookList(dept.id).map(e => e.key)); return shuffle(PC.dishes.filter(d => ks.has('dish:' + d.name))).slice(0, 6).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 })); }
   else { pool = dept.chapters.find(c => c.id === chId).dishes; n = mode === 'hoc' ? Math.min(6, pool.length) : 6; }
   let list = [];
@@ -1794,7 +1795,7 @@ function pcOutAsk(run, o){
     if (RUN !== run) return; closeDialog(); if (o.served) return;
     const cashier = pcStaff && pcStaff.cashier; if (cashier) pcSay(cashier, 'Dạ ' + (o.seat ? 'bàn ' + o.seat.no : 'mình') + ' ơi, món ' + o.dish.name + ' vừa hết ' + X + ', mình đổi sang ' + nd.name + ' được không ạ? 🙏', 2800);
     setTimeout(() => { if (RUN === run && o.cust && !o.cust.dead) pcSay(o.cust, 'Ừ được em 👍', 1500); }, 1500);
-    o.dish = nd; o.swapped = true; o.t0 = performance.now(); pcTickets();
+    run.outX = X; o.dish = nd; o.swapped = true; o.t0 = performance.now(); pcTickets();
     setTimeout(() => { if (RUN === run && run.cur === o && !inDialog() && !pcIsOpen()) pcOpen(); }, 1700);
   };
   FACE = null;
@@ -1852,6 +1853,7 @@ function pcRender(){
   [...$('mk-tabs').querySelectorAll('button')].forEach(b => b.onclick = () => { MK.tab = b.dataset.c; pcRender(); });
   $('mk-shelf').innerHTML = names.filter(n => cat(n) === MK.tab).sort((a, b) => a.localeCompare(b, 'vi')).map(n => {
     const sw = swatch(n), e = emo(n);
+    if (RUN && RUN.outX === n) return `<button data-n="${esc(n)}" class="out" disabled>${sw ? `<i class="sw" style="background:${sw}"></i>` : `<i class="em">${e || '🥄'}</i>`}<span>${esc(n)} · hết</span></button>`;
     return `<button data-n="${esc(n)}">${sw ? `<i class="sw" style="background:${sw}"></i>` : `<i class="em">${e || '🥄'}</i>`}<span>${esc(n)}</span></button>`;
   }).join('');
   [...$('mk-shelf').querySelectorAll('button')].forEach(b => b.onclick = () => pcPick(b.dataset.n));
@@ -1859,7 +1861,7 @@ function pcRender(){
   $('mk-added').scrollLeft = 99999;
 }
 function pcVessel(v){
-  const o = RUN.cur; if (o.added.length && o.vessel !== v){ toast('Đã cho nguyên liệu rồi — bấm ↩ bỏ hết trước khi đổi ly/tô'); return; }
+  const o = RUN.cur; if (o.vessel === v) return; if (o.added.length && o.vessel !== v){ toast('Đã cho nguyên liệu rồi — bấm ↩ bỏ hết trước khi đổi ly/tô'); return; }
   o.vessel = v; SFX.tick();
   const old = o.cup; o.cup = makeCup(v); onBar(o.cup); cupFree(old);
   pcRender();

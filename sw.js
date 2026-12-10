@@ -1,6 +1,6 @@
 // HAMICHEE nội bộ: luôn lấy bản mới trên mạng; mất mạng (hoặc mạng treo quá 6 giây) thì dùng bản đã lưu.
-var CACHE = 'hami-noibo-v11';
-var CORE = ['./', 'index.html', 'quan-ly.html', 'ca-thu-ngan.html', 'thi.html', 'thi-data.js?v=2', 'vendor/three.module.min.js', 'assets/thi/bia.webp', 'assets/thi/che.webp', 'manifest.webmanifest', 'assets/vo-che-sprite.webp?v=3', 'assets/icon-192.png'];
+var CACHE = 'hami-noibo-v12';
+var CORE = ['./', 'index.html', 'quan-ly.html', 'ca-thu-ngan.html', 'thi.html', 'thi-data.js?v=3', 'vendor/three.module.min.js', 'assets/thi/bia.webp', 'assets/thi/che.webp', 'manifest.webmanifest', 'assets/vo-che-sprite.webp?v=3', 'assets/icon-192.png', 'assets/icon-180.png', 'assets/thi/nv-nu.webp', 'assets/thi/nv-nam.webp', 'assets/thi/kh-nu.webp', 'assets/thi/kh-nam.webp', 'assets/thi/co.webp', 'assets/thi/chu.webp', 'assets/thi/be.webp', 'assets/thi/kh-gian.webp'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   // lưu sẵn ngay lần đầu mở, để lần sau mất mạng vẫn vào được game
