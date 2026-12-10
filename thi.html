@@ -97,6 +97,9 @@
   .dept:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--navy2); }
   .dept .e{ font-size:34px; width:52px; height:52px; display:flex; align-items:center; justify-content:center; border-radius:14px; flex:none; }
   .dept b{ font-size:17px; display:block; } .dept small{ color:#5b6280; font-size:13px; line-height:1.3; display:block; }
+  .dept.off{ opacity:.5; border-color:#b9bfd3; box-shadow:none; filter:grayscale(.6); }
+  .myrole{ display:flex; align-items:center; gap:8px; background:#00783e12; border-radius:10px; padding:7px 10px; margin-bottom:10px; font-size:14px; }
+  .myrole button{ margin-left:auto; border:none; background:#fff; border-radius:999px; padding:4px 12px; font-weight:800; color:#00542b; box-shadow:0 1px 0 #00542b55; }
   .dept .pr{ margin-left:auto; text-align:right; font-weight:800; font-size:13px; color:var(--green); flex:none; }
   .chap{ border:3px solid var(--navy2); border-radius:14px; padding:10px 12px; margin-bottom:10px; background:#fff; }
   .chap .hd{ display:flex; gap:10px; align-items:center; }
@@ -872,7 +875,7 @@ function questsToday(p){
   const d = dToday();
   if (!p._day || p._day.d !== d){
     let h = [...(d + '|' + playerName())].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const pool = QUESTS.filter(q => q.id !== 'play2' && (!q.when || q.when(p))), ids = ['play2'];
+    const pool = QUESTS.filter(q => q.id !== 'play2' && (q.id !== 'pc3' || canPlay('pc')) && (!q.when || q.when(p))), ids = ['play2'];
     while (ids.length < 3 && pool.length){ ids.push(pool.splice(h % pool.length, 1)[0].id); h = (Math.imul(h, 1103515245) + 12345) >>> 0; }
     p._day = { d, q:Object.fromEntries(ids.map(i => [i, 0])), done:[] };
   }
@@ -942,6 +945,34 @@ function pinGate(n, done){
     $('pl-no').onclick = () => pinGate(n, done);
     $('pl-yes').onclick = () => { delete pins[n]; saveJSON(PIN_K, pins); const all = progAll(); delete all[n]; saveJSON(K.prog, all); pinGate(n, done); };
   };
+}
+
+// Bộ phận của nhân viên: chọn 1 lần, đổi phải có mã quản lý. Ca trưởng/Ca phó chơi được hết.
+const ROLES = [['pv', '🙋', 'Phục vụ'], ['tn', '💵', 'Thu ngân'], ['pc', '🧋', 'Pha chế'], ['ct', '🗝️', 'Ca trưởng / Ca phó']];
+const MGR_H = 'r2av5k';
+const myRole = () => prog()._role || '';
+const roleOf = id => ROLES.find(r => r[0] === id);
+const canPlay = id => DEBUG || myRole() === 'ct' || myRole() === id;
+function rolePick(done){
+  showPanel(`<h2 class="ttl">Em làm bộ phận nào?</h2><p class="sub">Chọn đúng vị trí em đang làm ở quán. Em sẽ chỉ học & thi phần của bộ phận mình (Ca trưởng/Ca phó được chơi hết).<br><b>Chọn xong muốn đổi phải nhờ quản lý.</b></p>
+    ${ROLES.map(r => `<button class="dept" data-r="${r[0]}"><span class="e" style="background:#00783e18">${r[1]}</span><span><b>${r[2]}</b></span><span class="pr">Chọn ▶</span></button>`).join('')}`);
+  $('panel').classList.add('title');
+  [...document.querySelectorAll('.dept[data-r]')].forEach(b => b.onclick = () => {
+    const r = roleOf(b.dataset.r);
+    showPanel(`<h2 class="ttl">${r[1]} ${esc(r[2])}</h2><p class="sub">Em là <b>${esc(r[2])}</b> đúng không? Sau này muốn đổi bộ phận phải nhờ quản lý nhập mã.</p>
+      <button class="btn y" id="rl-ok">Đúng rồi ▶</button><button class="btn w" id="rl-no">‹ Chọn lại</button>`);
+    $('panel').classList.add('title');
+    $('rl-no').onclick = () => rolePick(done);
+    $('rl-ok').onclick = () => { const p = prog(); p._role = r[0]; delete p._day; saveProg(p); SFX.ok(); toast('Đã lưu bộ phận: ' + r[2], 1800); done(); };
+  });
+}
+function roleChange(){
+  showPanel(`<button class="x" id="back">‹</button><h2 class="ttl">🔑 Đổi bộ phận</h2><p class="sub">Nhờ quản lý nhập mã để đổi bộ phận cho <b>${esc(playerName())}</b>. Tiến độ cũ vẫn giữ nguyên.</p>
+    <input class="f pin" id="mg1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="mã quản lý">
+    <button class="btn y" id="mg-go">Xác nhận</button>`);
+  $('back').onclick = deptMenu; const a = $('mg1'); setTimeout(() => a.focus(), 60);
+  a.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('mg-go').click(); });
+  $('mg-go').onclick = () => { if (pinHash('__quanly', a.value.trim()) !== MGR_H){ SFX.bad(); vibrate([60, 40, 60]); toast('❌ Sai mã quản lý'); a.value = ''; return; } rolePick(deptMenu); };
 }
 
 function makeChange(){
@@ -1704,7 +1735,7 @@ function pcChoices(name, html, opts, cb){
    ===================================================================== */
 let SHIFT = null;
 const SHIFT_HEARTS = 5;
-function shiftOpen(){ return DEBUG || DATA.depts.filter(d => (prog()[d.id] || {}).final).length >= 2; }
+function shiftOpen(){ return DEBUG || (myRole() === 'ct' && DATA.depts.filter(d => (prog()[d.id] || {}).final).length >= 2); }
 function buildShift(){
   const used = new Set();
   const Q = (d, c, re) => { const dept = DATA.depts.find(x => x.id === d), ch = dept && dept.chapters.find(x => x.id === c); if (!ch) return null;
@@ -2116,28 +2147,34 @@ function titleScreen(){
   $('t-go').onclick = () => {
     const n = (sel.value === '__new' ? inp.value : sel.value).replace(/\s+/g, ' ').trim();
     if (n.length < 2){ toast('Chọn hoặc gõ tên của em trước nha'); return; }
-    ensureAudio(); pinGate(n, () => { store(K.name, n); setPlayerTag(); SFX.ok(); deptMenu(); });
+    ensureAudio(); pinGate(n, () => { store(K.name, n); setPlayerTag(); SFX.ok(); if (myRole() || DEBUG) deptMenu(); else rolePick(deptMenu); });
   };
 }
 function setPlayerTag(){ const n = playerName(); if (!n) return; if (player.tag){ player.root.remove(player.tag); player.tag.material.map.dispose(); player.tag.material.dispose(); } player.tag = labelSprite(n, 'rgba(0,120,62,.9)'); player.tag.position.y = player.m.h + 0.22; player.root.add(player.tag); }
 function deptMenu(){
+  if (!myRole() && !DEBUG) return rolePick(deptMenu);
   renderBar();
-  const p = prog();
-  const cards = DATA.depts.map(d => {
+  const p = prog(), mr = roleOf(myRole());
+  const cards = DATA.depts.slice().sort((a, b) => canPlay(b.id) - canPlay(a.id)).map(d => {
+    if (!canPlay(d.id)) return `<button class="dept off" data-off="${d.id}"><span class="e" style="background:#9aa0b522">${d.emoji}</span><span><b>${esc(d.name)}</b><small>Dành cho nhân viên ${esc(d.name)}</small></span><span class="pr">🔒</span></button>`;
     const done = d.chapters.filter(c => chState(d.id, c.id).pass).length, fin = (p[d.id] || {}).final;
     return `<button class="dept" data-d="${d.id}"><span class="e" style="background:${d.color}22">${d.emoji}</span><span><b>${esc(d.name)}</b><small>${esc(d.intro)}</small></span>
       <span class="pr">${fin ? '🏅 Đã đạt' : done + '/' + d.chapters.length + ' màn'}</span></button>`;
   }).join('');
   showPanel(`<h2 class="ttl">Chọn bộ phận</h2><p class="sub">Chào <b>${esc(playerName())}</b>! Mỗi bộ phận có nhiều màn. <b>Học</b> trước (được giải thích), đạt 2★ thì mở <b>Thi</b> (có giờ, 3 tim). Qua hết các màn Thi thì mở <b>Sát hạch</b> lấy huy hiệu.</p>
+    ${mr ? `<div class="myrole">Bộ phận của em: <b>${mr[1]} ${esc(mr[2])}</b><button id="role-chg">Đổi</button></div>` : ''}
     ${meCard()}
     ${cards}
-    ${(() => { const sh = prog()._shift || {}, op = shiftOpen(); return `<button class="dept shiftc" id="shift-go"><span class="e" style="background:#ffcc4e44">🕐</span><span><b>Ca làm trọn vẹn</b><small>7 chặng nối 4 bộ phận: nhận ca → đón khách → order → pha chế → giờ đông → khiếu nại → đóng ca. Khoảng 10 phút, ${SHIFT_HEARTS} tim dùng chung.</small></span><span class="pr">${sh.pass ? '🏅 Đã đạt' : op ? '▶ Vào ca' : '🔒 Qua 2 Sát hạch'}</span></button>`; })()}
-    ${PC ? '' : `<button class="dept" id="pc-load"><span class="e" style="background:#0b8f8a22">🧋</span><span><b>Pha chế</b><small>Cần mạng để tải công thức lần đầu — bấm để thử lại</small></span><span class="pr">⏳</span></button>`}`);
+    ${(() => { if (!DEBUG && myRole() !== 'ct') return ''; const sh = prog()._shift || {}, op = shiftOpen(); return `<button class="dept shiftc" id="shift-go"><span class="e" style="background:#ffcc4e44">🕐</span><span><b>Ca làm trọn vẹn</b><small>7 chặng nối 4 bộ phận: nhận ca → đón khách → order → pha chế → giờ đông → khiếu nại → đóng ca. Khoảng 10 phút, ${SHIFT_HEARTS} tim dùng chung.</small></span><span class="pr">${sh.pass ? '🏅 Đã đạt' : op ? '▶ Vào ca' : '🔒 Qua 2 Sát hạch'}</span></button>`; })()}
+    ${PC || !canPlay('pc') ? '' : `<button class="dept" id="pc-load"><span class="e" style="background:#0b8f8a22">🧋</span><span><b>Pha chế</b><small>Cần mạng để tải công thức lần đầu — bấm để thử lại</small></span><span class="pr">⏳</span></button>`}`);
   if ($('pc-load')) $('pc-load').onclick = () => { toast('Đang tải công thức…'); call({ action:'recipes' }).then(res => { if (res && res.ok && Array.isArray(res.rows) && res.rows.length > 1){ saveJSON(PC_ROWS, res.rows); if (!RUN) pcLoad(res.rows); } if (RUN || !$('pc-load')) return; if (PC) deptMenu(); else toast('Chưa tải được — kiểm tra mạng nha'); }); };
   [...document.querySelectorAll('.dept[data-d]')].forEach(b => b.onclick = () => chapterMenu(b.dataset.d));
-  $('shift-go').onclick = () => { if (!shiftOpen()){ SFX.bad(); toast('Qua Sát hạch của ít nhất 2 bộ phận để mở Ca làm nha', 2400); return; } shiftStart(); };
+  [...document.querySelectorAll('.dept[data-off]')].forEach(b => b.onclick = () => { SFX.bad(); toast('Em thuộc bộ phận ' + (mr ? mr[2] : '') + ' — chỉ chơi phần của mình nha. Đổi bộ phận thì nhờ quản lý.', 2600); });
+  if ($('role-chg')) $('role-chg').onclick = roleChange;
+  if ($('shift-go')) $('shift-go').onclick = () => { if (!shiftOpen()){ SFX.bad(); toast('Qua Sát hạch của ít nhất 2 bộ phận để mở Ca làm nha', 2400); return; } shiftStart(); };
 }
 function chapterMenu(deptId){
+  if (!canPlay(deptId)) return deptMenu();
   const d = DATA.depts.find(x => x.id === deptId), p = prog(), fin = (p[d.id] || {}).final, fo = finalOpen(d);
   const rows = d.chapters.map(c => {
     const s = chState(d.id, c.id), open = thiOpen(d.id, c.id);
