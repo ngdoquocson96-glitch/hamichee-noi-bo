@@ -1,5 +1,5 @@
 // HAMICHEE nội bộ: luôn lấy bản mới trên mạng; mất mạng (hoặc mạng treo quá 6 giây) thì dùng bản đã lưu.
-var CACHE = 'hami-noibo-v6';
+var CACHE = 'hami-noibo-v7';
 var CORE = ['./', 'index.html', 'quan-ly.html', 'ca-thu-ngan.html', 'thi.html', 'thi-data.js?v=2', 'vendor/three.module.min.js', 'assets/thi/bia.webp', 'assets/thi/che.webp', 'manifest.webmanifest', 'assets/vo-che-sprite.webp?v=3', 'assets/icon-192.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

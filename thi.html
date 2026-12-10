@@ -177,6 +177,11 @@
   #ck-list button.on{ border-color:#1f9d57; background:#eafaf0; }
   #ck-list .b{ flex:none; width:24px; height:24px; border-radius:7px; border:2px solid #1f9d57; display:inline-flex; align-items:center; justify-content:center; font-weight:900; color:#1f9d57; }
   #ck-ok[disabled]{ opacity:.45; }
+  #ck-kem-h{ font-weight:900; font-size:14px; } #ck-kem-h small{ font-weight:600; color:#5b6280; }
+  #ck-kem{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } #ck-kem.flash{ animation:shake .4s; }
+  #ck-kem button{ position:relative; border:2px solid #c9d3ee; border-radius:10px; background:#fff; padding:8px 4px; font-weight:800; font-size:13px; line-height:1.25; }
+  #ck-kem button.on{ border-color:#1f9d57; background:#eafaf0; }
+  #ck-kem i{ position:absolute; top:-7px; right:-3px; font-style:normal; background:#1f9d57; color:#fff; border-radius:6px; padding:0 4px; font-size:10px; }
   .shift{ text-align:left !important; padding:10px 12px !important; line-height:1.55; font-size:14.5px; }
 </style>
 </head>
@@ -218,6 +223,7 @@
 <div id="ck" class="hidden"><div class="box">
   <div id="ck-h">✅ Kiểm món trước khi ra</div><div id="ck-sub">Chạm từng ô để kiểm — đủ hết mới được ra món</div>
   <div id="ck-list"></div>
+  <div id="ck-kem-h">🧺 Đồ kèm <small>(chạm để chọn)</small></div><div id="ck-kem"></div>
   <button class="btn y" id="ck-ok" disabled>🤲 Xong — cầm ra cho phục vụ</button>
 </div></div>
 
@@ -1062,7 +1068,7 @@ function sendResult(r, stars, pass, quit){
 const PC_ROWS = 'hmc_train_rows';
 const UNITS = ['g', 'ml', 'viên', 'vá', 'miếng', 'trái', 'muỗng', 'xịt', 'gói', 'cái', 'sợi'];
 const UNIT_ALIAS = { gr:'g', gram:'g', gam:'g', v:'viên', vien:'viên', va:'vá', mieng:'miếng', trai:'trái', muong:'muỗng', xit:'xịt', goi:'gói', cai:'cái', soi:'sợi' };
-const TOL = 0.10; // ±10% cho định lượng 1 con số (giống game pha chế cũ)
+const TOL = 0.05; // quán cho lệch ±5% định lượng
 const numv = s => parseFloat(String(s).replace(',', '.'));
 const fmt = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
 function parseQty(s){
@@ -1197,11 +1203,13 @@ let PC = null;
 const PC_LEARN = [
   '🧾 Thu ngân nhận order rồi mang PHIẾU lên quầy pha chế. Đọc kỹ: TÊN MÓN và ĂN TẠI CHỖ hay MANG VỀ.',
   '🥣 Lấy đúng ly/tô: món ghi "Tô / ly 500ml" thì ăn tại chỗ dùng tô, mang về dùng ly 500ml.',
-  '⚖️ Cho từng nguyên liệu đúng định lượng VÀ đúng đơn vị (g, ml, viên, vá…). Lệch tối đa ±10%. Không cho thừa món khác.',
+  '⚖️ Cho từng nguyên liệu đúng định lượng VÀ đúng đơn vị (g, ml, viên, vá…). Lệch tối đa ±5%. Không cho thừa món khác.',
   '🥥 Cốt dừa: món có luật cốt dừa thì ăn tại chỗ cho TRƯỚC, mang về cho SAU CÙNG. Có món cốt dừa luôn cho sau cùng — xem công thức từng món.',
-  '✅ Làm xong bấm "Ra món" rồi KIỂM MÓN: đối lại phiếu, đậy nắp nếu mang về, lau sạch miệng ly/tô.',
+  '🧊 Đá để RIÊNG: chè ăn tại chỗ kèm 1 TÔ ĐÁ RIÊNG, khách bỏ bao nhiêu tùy thích. Mang về: NẮP + TÚI + MUỖNG/ỐNG HÚT, chè mang về thêm ĐÁ RIÊNG.',
+  '✅ Làm xong bấm "Ra món" rồi KIỂM MÓN: đối lại phiếu, nhìn topping, lau sạch miệng ly/tô, lấy đủ đồ kèm.',
   '📣 Đưa món cho phục vụ phải nói rõ: SỐ PHIẾU + TÊN MÓN + BÀN SỐ hoặc MANG VỀ — để không bưng nhầm khách.',
-  '⏱️ Thi có giờ KPI và 3 tim. Khách chờ lâu sẽ mất vui (😐 → 😠), đá tan, chè mất ngon — nhiều phiếu thì em chọn phiếu làm trước cho hợp lý.'
+  '⏱️ Thi có giờ KPI và 3 tim. Phiếu làm theo THỨ TỰ KHÁCH VÔ: ai trước làm trước. Khách chờ lâu sẽ mất vui (😐 → 😠).',
+  '🔄 Khách muốn đổi món: quán LUÔN HỖ TRỢ — thu ngân đổi phiếu, pha chế bỏ món cũ, làm món mới liền.'
 ];
 function pcLoad(rows){
   try { const r = buildRecipes(rows || []); if (!r.dishes.length) return false; PC = r; pcDept(); return true; } catch(e){ return false; }
@@ -1307,6 +1315,7 @@ function pcSpawn(){
 async function pcCashierLoop(run){
   const { cashier } = pcStaff, dead = () => RUN !== run || run.over;
   while (RUN === run && !run.over){
+    if (run.swapO && performance.now() >= run.swapAt){ await pcSwapCashier(run); if (dead()) return; continue; }
     const o = run.cq.shift(); if (!o){ await wait(300); continue; }
     await walk(o.cust, ST.counter.npc); if (dead()) return;
     o.cust.face(cashier.root.position); cashier.face(o.cust.root.position);
@@ -1327,6 +1336,7 @@ async function pcCashierLoop(run){
     await walk(cashier, PASS); if (dead()) return;
     cashier.face(new THREE.Vector3(wx(10), 0, wz(3)));
     o.state = 'queued'; o.tq = performance.now(); run.tickets.push(o); pcTickets(); SFX.bell();
+    if (!run.swapPlanned && o.no === Math.min(3, run.qs.length) && (run.mode === 'hoc' || Math.random() < 0.6)){ run.swapPlanned = true; run.swapO = o; run.swapAt = performance.now() + 1500; }
     pcSay(cashier, '🧾 Phiếu #' + o.no + ': ' + o.dish.name + (o.where === 'in' ? ' (tại chỗ)' : ' (mang về)'), 2200);
     if (run.mode === 'hoc' && run.tickets.length === 1 && !run.hold && !run.cur) toast('🧾 Có phiếu mới! Ra quầy pha chế làm món', 1800);
     await wait(700); if (dead()) return;
@@ -1369,6 +1379,7 @@ function pcButtons(){
 function pcTick(run){
   if (RUN !== run || run.over || document.hidden) return;
   const now = performance.now(), slow = isExam() ? 1 : 2;
+  if (run.swapPending && !inDialog() && $('ck').classList.contains('hidden') && $('kp').classList.contains('hidden')) pcSwapAsk(run);
   run.qs.forEach(o => { if (!o.tq || !o.cust || (o.state !== 'queued' && o.state !== 'making')) return; const w = (now - o.tq) / 1000;
     if (w > 60 * slow && !o.m1){ o.m1 = 1; o.cust.emote('😐', 2200); }
     if (w > 110 * slow && !o.m2){ o.m2 = 1; o.cust.emote('😠', 2600); pcSay(o.cust, o.where === 'in' ? 'Em ơi chè bàn ' + (o.seat ? o.seat.no : '') + ' tới chưa vậy?' : 'Em ơi món mang về của chị xong chưa?', 2600); } });
@@ -1387,6 +1398,42 @@ function pcTick(run){
 const MK = { tab:'', kp:null };
 const pcIsOpen = () => !$('mk').classList.contains('hidden') || !$('ck').classList.contains('hidden');
 function pcClose(){ $('mk').classList.add('hidden'); $('kp').classList.add('hidden'); $('ck').classList.add('hidden'); }
+// khách đổi món: quán luôn hỗ trợ — thu ngân đổi phiếu, pha chế bỏ món cũ, làm món mới
+async function pcSwapCashier(run){
+  const act = x => x && (x.state === 'queued' || x.state === 'making'), { cashier } = pcStaff, dead = () => RUN !== run || run.over;
+  const o = act(run.swapO) ? run.swapO : run.qs.find(act); run.swapO = null; if (!o) return;
+  const pool = (run.ch.id === 'final' ? PC.dishes : run.ch.dishes || PC.dishes).filter(d => d !== o.dish);
+  const nd = pick(pool.length ? pool : PC.dishes.filter(d => d !== o.dish));
+  o.cust.emote('🙋', 1800); pcSay(o.cust, 'Em ơi cho chị đổi sang ' + nd.name + ' được không?', 2600);
+  await wait(1600); if (dead()) return;
+  pcSay(cashier, 'Dạ được ạ! Em báo pha chế liền 😊', 1600); await wait(800); if (dead()) return;
+  await walk(cashier, PASS); if (dead()) return;
+  if (o.state === 'queued' || o.state === 'making'){
+    cashier.face(new THREE.Vector3(wx(10), 0, wz(3))); pcSay(cashier, '🔄 Phiếu #' + o.no + ' đổi sang ' + nd.name + ' ạ!', 2400); SFX.bell();
+    run.swapPending = { o, dish:nd }; await wait(700); if (dead()) return;
+  }
+  await walk(cashier, CASH); if (dead()) return; cashier.face(new THREE.Vector3(wx(15), 0, wz(8)));
+}
+function pcSwapAsk(run){
+  const { o, dish } = run.swapPending; run.swapPending = null;
+  if (o.state !== 'queued' && o.state !== 'making') return;
+  const wasOpen = pcIsOpen(); pcClose(); camFocus = null;
+  const right = 'Dạ được! Bỏ món cũ, làm ngay ' + dish.name + ' cho khách';
+  const opts = shuffle([right, 'Em lỡ làm rồi, khách dùng tạm món cũ nha', 'Khách tự ra quầy hủy món rồi gọi lại từ đầu']);
+  const apply = () => {
+    if (RUN !== run) return; closeDialog(); o.dish = dish; o.swapped = true;
+    if (run.cur === o){ o.added = []; o.vessel = ''; cupFree(o.cup); o.cup = null; o.seenRecipe = false; o.t0 = performance.now(); }
+    pcTickets(); if (wasOpen && run.cur) pcOpen();
+  };
+  FACE = null;
+  pcChoices('🔄 Khách đổi món', 'Phiếu #' + o.no + (o.seat ? ' (bàn ' + o.seat.no + ')' : ' (mang về)') + ' xin đổi từ ' + o.dish.name + ' sang ' + dish.name + '. Em làm sao?', opts, i => {
+    if (RUN !== run) return;
+    if (opts[i] === right){ run.swapOk = true; run.score += 20; updateHud(); SFX.ok(); toast('👍 Đúng rồi! Quán luôn hỗ trợ khách đổi món', 2200); apply(); return; }
+    SFX.bad(); run.streak = 0;
+    run.mistakes.push({ q:'Khách đổi món (phiếu #' + o.no + ')', your:opts[i], right, why:'Quán luôn hỗ trợ khách đổi món: thu ngân đổi phiếu, pha chế bỏ món cũ, làm món mới liền.' });
+    FACE = 'che'; dialog('Chị Chè nhắc', '❌ Quán mình luôn <b>hỗ trợ khách đổi món</b> nha em! Thu ngân đã đổi phiếu rồi, em làm ngay <b>' + dish.name + '</b> cho khách.', null, apply);
+  });
+}
 function pcChoices(name, html, opts, cb){
   dialog(name, html, () => {
     $('choices').innerHTML = opts.map((t, i) => `<button class="ch" data-i="${i}"><span class="cur">›</span><span>${esc(t)}</span></button>`).join('');
@@ -1395,21 +1442,21 @@ function pcChoices(name, html, opts, cb){
 }
 function pcOpen(pickIdx){
   const run = RUN; if (!run || run.hold || inDialog()) return;
-  if (!run.cur && run.tickets.length > 1 && pickIdx === undefined){
+  if (false){
     const now = performance.now(); FACE = null;
     pcChoices('🧾 ' + run.tickets.length + ' phiếu đang chờ', 'Em làm phiếu nào trước? Khách chờ lâu sẽ không vui đâu nha.',
       run.tickets.map(o => '#' + o.no + ' · ' + o.dish.name + ' · ' + (o.where === 'in' ? '🍽️ bàn ' + (o.seat ? o.seat.no : '?') : '🛍️ mang về (đứng chờ)') + ' · chờ ' + Math.round((now - o.tq) / 1000) + 's' + (o.m2 ? ' 😠' : o.m1 ? ' 😐' : '')),
       i => { if (RUN !== run) return; closeDialog(); pcOpen(i); });
     return;
   }
-  if (!run.cur){ const o = run.tickets.splice(pickIdx || 0, 1)[0]; if (!o) return; pcTickets(); run.cur = o; o.state = 'making'; o.added = []; o.vessel = ''; o.tries = o.tries || 0;
+  if (!run.cur){ const o = run.tickets.shift(); if (!o) return; pcTickets(); run.cur = o; o.state = 'making'; o.added = []; o.vessel = ''; o.tries = o.tries || 0;
     if (!o.t0) o.t0 = isExam() ? o.tq : performance.now(); }
   const o = run.cur;
   player.path = []; player.vel = null; player.root.position.set(wx(8), 0, wz(4)); player.face(new THREE.Vector3(wx(8), 0, wz(2)));
   if (!o.cup){ o.cup = makeCup(o.vessel || 'Ly 500ml'); o.cup.visible = !!o.vessel; onBar(o.cup); }
   camFocus = { root:{ position:new THREE.Vector3(wx(8), 0, wz(3.2)) } };
   MK.tab = MK.tab || CAT_ORDER[0];
-  $('mk-ticket').innerHTML = `<b>🧾 Phiếu #${o.no}</b> · ${esc(o.dish.name)}<br><span class="w ${o.where}">${o.where === 'in' ? '🍽️ ĂN TẠI CHỖ' + (o.seat ? ' · Bàn ' + o.seat.no : '') : '🛍️ MANG VỀ'}</span> <span id="mk-kpi"></span>`;
+  $('mk-ticket').innerHTML = `<b>🧾 Phiếu #${o.no}</b> · ${esc(o.dish.name)}<br><span class="w ${o.where}">${o.where === 'in' ? '🍽️ ĂN TẠI CHỖ' + (o.seat ? ' · Bàn ' + o.seat.no : '') : '🛍️ MANG VỀ'}</span>${run.tickets.length ? ' <small>· còn ' + run.tickets.length + ' phiếu chờ</small>' : ''}${o.swapped ? ' <small>🔄 đã đổi món</small>' : ''} <span id="mk-kpi"></span>`;
   $('mk-recipe').classList.toggle('hidden', isExam()); $('mk-rc').classList.add('hidden');
   if (!isExam() && !o.seenRecipe){ o.seenRecipe = true; pcRecipe(true); }
   pcRender(); $('mk').classList.remove('hidden');
@@ -1420,7 +1467,7 @@ function pcRecipe(show){
   if (!show){ box.classList.add('hidden'); return; }
   const d = o.dish, items = need(d, o.where);
   box.innerHTML = `<b>📖 ${esc(d.name)}</b> — ${o.where === 'in' ? 'ăn tại chỗ' : 'mang về'} · ${esc(vesselFor(d, o.where))}<ol>${items.map(it => `<li>${emo(it.any || it.ing)} ${esc(it.ing)}: <b>${esc(qtyText(it.alts))}</b></li>`).join('')}</ol>` +
-    (d.rule ? `<div class="rule">🥥 ${d.rule === 'last' ? 'Cốt dừa luôn cho SAU CÙNG' : o.where === 'in' ? 'Tại chỗ: cốt dừa cho TRƯỚC' : 'Mang về: cốt dừa cho SAU CÙNG'}</div>` : '') + `<div class="rule">⏱️ KPI ${d.kpi}s · lệch định lượng tối đa ±10%</div>`;
+    (d.rule ? `<div class="rule">🥥 ${d.rule === 'last' ? 'Cốt dừa luôn cho SAU CÙNG' : o.where === 'in' ? 'Tại chỗ: cốt dừa cho TRƯỚC' : 'Mang về: cốt dừa cho SAU CÙNG'}</div>` : '') + `<div class="rule">⏱️ KPI ${d.kpi}s · lệch định lượng tối đa ±5%</div>`;
   box.classList.remove('hidden');
 }
 function pcShelfNames(){
@@ -1530,23 +1577,49 @@ const wJob = (run, fn) => (run.wq = run.wq.then(() => (RUN === run && !run.over)
 function pcWaiterCome(run){ const w = pcStaff.waiter; wJob(run, async () => { await walk(w, [11, 5]); if (RUN !== run) return; w.face(player.root.position); w.emote('🙋', 0, '#fff7c2'); }); }
 let pcDrip = null;
 const dropDrip = () => { if (pcDrip){ scene.remove(pcDrip); pcDrip.material.map.dispose(); pcDrip.material.dispose(); pcDrip = null; } };
+const KEM = { da:'🧊 Tô đá riêng', dav:'🧊 Đá riêng mang về', nap:'🔒 Nắp', tui:'🛍️ Túi', muong:'🥄 Muỗng', ong:'🥤 Ống hút' };
+const isChe = d => /^chè/i.test(d.name);
+function kemNeed(o){ // SOP quán: đá để riêng — chè tại chỗ kèm tô đá; mang về: nắp + túi + muỗng/ống hút, chè mang về thêm đá riêng
+  const che = isChe(o.dish), out = o.where === 'out';
+  return { must:out ? (che ? ['dav', 'nap', 'tui'] : ['nap', 'tui']) : (che ? ['da'] : []), utensil:out, bad:out ? ['da'] : ['dav', 'nap', 'tui'] };
+}
+function kemRight(o){ const n = kemNeed(o); const a = n.must.map(k => KEM[k]); if (n.utensil) a.push('🥄 Muỗng / 🥤 ống hút'); return a.length ? a.join(' + ') : 'Không cần đồ kèm'; }
+function kemGrade(o, sel){
+  const n = kemNeed(o), miss = n.must.filter(k => !sel.has(k)).map(k => KEM[k]), extra = n.bad.filter(k => sel.has(k)).map(k => KEM[k]);
+  if (n.utensil && !sel.has('muong') && !sel.has('ong')) miss.push('🥄 Muỗng / 🥤 ống hút');
+  return { ok:!miss.length && !extra.length, miss, extra };
+}
 function pcCheck(run, o){
-  const spill = Math.random() < 0.35, out = o.where === 'out';
+  const spill = Math.random() < 0.35, out = o.where === 'out', hint = !isExam(), need0 = kemNeed(o);
   dropDrip(); if (spill){ pcDrip = emojiSprite('💦'); pcDrip.scale.set(0.35, 0.35, 1); pcDrip.position.set(wx(8), 1.45, wz(3) + 0.18); scene.add(pcDrip); }
   const items = [
     { t:'🧾 Đối lại phiếu #' + o.no + ': ' + o.dish.name + ' · ' + (out ? 'mang về' : 'bàn ' + (o.seat ? o.seat.no : '')) },
-    { t:out ? '🛍️ Mang về: đậy nắp kín, không rỉ nước' : '👀 Topping đủ, nhìn đẹp mắt như hình menu' },
+    { t:'👀 Topping đủ, nhìn đẹp mắt như hình menu' },
     spill ? { t:'🧽 Miệng ly/tô dính chè tràn — lau sạch!', warn:true } : { t:'✨ Miệng ly/tô sạch sẽ, không dính' }
   ];
-  const done = new Set();
+  const done = new Set(), sel = new Set(); let first = true;
   const draw = () => {
     $('ck-list').innerHTML = items.map((it, i) => `<button class="${done.has(i) ? 'on' : it.warn ? 'warn' : ''}" data-i="${i}"><span class="b">${done.has(i) ? '✓' : ''}</span><span>${esc(it.t)}</span></button>`).join('');
     [...$('ck-list').querySelectorAll('button')].forEach(b => b.onclick = () => { const i = +b.dataset.i; done.add(i); SFX.tick(); vibrate(8);
       if (items[i].warn){ dropDrip(); items[i].t = '✨ Đã lau sạch miệng ly/tô'; } draw(); });
+    $('ck-kem').innerHTML = Object.keys(KEM).map(k => `<button class="${sel.has(k) ? 'on' : ''}" data-k="${k}">${esc(KEM[k])}${hint && (need0.must.includes(k) || (need0.utensil && (k === 'muong' || k === 'ong'))) ? '<i>' + (need0.must.includes(k) ? 'cần' : '1 trong 2') + '</i>' : ''}</button>`).join('');
+    [...$('ck-kem').querySelectorAll('button')].forEach(b => b.onclick = () => { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); SFX.tick(); draw(); });
     $('ck-ok').disabled = done.size < items.length;
   };
-  $('ck-ok').onclick = () => { if (done.size < items.length || RUN !== run) return; $('ck').classList.add('hidden'); dropDrip();
-    run.hold = o; holdCup(player, o.cup); pcWaiterCome(run); };
+  $('ck-ok').onclick = () => {
+    if (done.size < items.length || RUN !== run) return;
+    const g = kemGrade(o, sel);
+    if (first){ first = false; run.kemN = (run.kemN || 0) + 1; if (g.ok) run.kemOk = (run.kemOk || 0) + 1;
+      else run.mistakes.push({ q:'Đồ kèm phiếu #' + o.no + ' · ' + o.dish.name + ' (' + (out ? 'mang về' : 'tại chỗ') + ')', your:[...sel].map(k => KEM[k]).join(', ') || 'Không lấy gì',
+        right:kemRight(o), why:'Quán để đá riêng: chè tại chỗ kèm 1 tô đá riêng (khách tự bỏ). Mang về: nắp + túi + muỗng/ống hút, chè mang về thêm đá riêng.' }); }
+    if (!g.ok && !isExam()){
+      SFX.bad(); toast('Đồ kèm chưa đúng' + (g.miss.length ? ' · thiếu: ' + g.miss.join(', ') : '') + (g.extra.length ? ' · thừa: ' + g.extra.join(', ') : ''), 3800);
+      $('ck-kem').classList.remove('flash'); void $('ck-kem').offsetWidth; $('ck-kem').classList.add('flash'); return;
+    }
+    if (!g.ok) o.kemBad = g.miss.some(m => /đá/i.test(m)) ? 'Em ơi cho chị xin đá riêng với!' : 'Em ơi thiếu đồ kèm rồi nè…';
+    $('ck').classList.add('hidden'); dropDrip();
+    run.hold = o; holdCup(player, o.cup); pcWaiterCome(run);
+  };
   $('ck').classList.remove('hidden'); draw();
 }
 function pcGive(){
@@ -1577,6 +1650,8 @@ function pcSummary(r){
   return `<div class="cert shift">☕ <b>Tổng kết ca của em</b><br>🧾 Làm ${n} món: ${inN} tại chỗ · ${n - inN} mang về<br>✅ Đúng công thức ngay lần đầu: <b>${ok}/${n}</b>` +
     (r.mode === 'thi' || r.ch.id === 'final' ? `<br>⏱️ Kịp giờ KPI: <b>${onTime}/${n}</b>` : '') +
     (r.calls ? `<br>📣 Đưa món nói rõ phiếu + bàn: <b>${r.callOk || 0}/${r.calls}</b>` : '') +
+    (r.kemN ? `<br>🧊 Đồ kèm đúng (đá riêng, nắp, túi…): <b>${r.kemOk || 0}/${r.kemN}</b>` : '') +
+    (r.swapPlanned && r.swapOk !== undefined ? `<br>🔄 Hỗ trợ khách đổi món: <b>${r.swapOk ? 'chuẩn' : 'cần nhớ'}</b>` : '') +
     `<br>😍 Khách vui tặng quà: <b>${r.happy || 0}</b>${r.angry ? ' · 😠 khách chờ lâu: ' + r.angry : ''}<br><i>Mỗi ly đúng công thức, ra đúng bàn là một khách muốn quay lại HAMICHEE. Cảm ơn em! 💚</i></div>`;
 }
 // món rời quầy (phục vụ bưng đi) → tính xong phiếu, gọi khách tiếp
@@ -1591,7 +1666,8 @@ async function pcDone(run, o, remade){
   w.face(o.cust.root.position); o.cust.face(w.root.position);
   if (o.where === 'in' && o.seat){ if (o.cup.parent) o.cup.parent.remove(o.cup); o.cup.position.set(wx(o.seat.table[0]), 0.78, wz(o.seat.table[1])); scene.add(o.cup); }
   else holdCup(o.cust, o.cup);
-  if (o.m2){ run.angry = (run.angry || 0) + 1; o.cust.emote('😕', 1600); pcSay(o.cust, 'Hơi lâu nha em…', 1500); }
+  if (o.kemBad){ o.cust.emote('😕', 1800); setTimeout(() => { if (RUN === run) pcSay(o.cust, o.kemBad, 2200); }, 1200); }
+  else if (o.m2){ run.angry = (run.angry || 0) + 1; o.cust.emote('😕', 1600); pcSay(o.cust, 'Hơi lâu nha em…', 1500); }
   else if (!remade && o.tries === 1){ run.happy = (run.happy || 0) + 1; o.cust.emote('😍', 1600); o.cust.cheer = 0.9; giveGift(o.cust, 'customer'); }
   else o.cust.emote(remade ? '🙂' : '😊', 1400);
   setTimeout(() => { if (RUN === run) pcSay(w, o.where === 'in' ? 'Dạ ' + o.dish.name + ' của bàn ' + (o.seat ? o.seat.no : '') + ' đây ạ, chúc mình ngon miệng!' : 'Dạ ' + o.dish.name + ' mang về của mình đây ạ, cảm ơn mình đã ghé HAMICHEE!', 2200); }, o.m2 ? 900 : 0);
@@ -1606,7 +1682,7 @@ async function pcDone(run, o, remade){
 function pcSend(r, quit){
   const name = playerName(); if (!name) return;
   const R = r.results, n = R.length, ok = R.filter(x => x.ok).length, exam = r.mode === 'thi' || r.ch.id === 'final';
-  outboxAdd({ action:'train', name, mode:(exam ? 'Thi' : 'Học') + (quit ? ' (bỏ dở)' : ''), level:r.ch.id === 'final' ? 'Giờ cao điểm' : r.ch.name, task:r.calls ? 'Đưa món chuẩn ' + (r.callOk || 0) + '/' + r.calls + ' · khách vui ' + (r.happy || 0) + (r.angry ? ' · chờ lâu ' + r.angry : '') : '',
+  outboxAdd({ action:'train', name, mode:(exam ? 'Thi' : 'Học') + (quit ? ' (bỏ dở)' : ''), level:r.ch.id === 'final' ? 'Giờ cao điểm' : r.ch.name, task:r.calls ? 'Đưa món chuẩn ' + (r.callOk || 0) + '/' + r.calls + ' · đồ kèm ' + (r.kemOk || 0) + '/' + (r.kemN || 0) + ' · khách vui ' + (r.happy || 0) + (r.angry ? ' · chờ lâu ' + r.angry : '') : '',
     orders:n, correct:ok, onTime:R.filter(x => x.ok && !x.late).length, score:r.score, avgSec:n ? Math.round(R.reduce((s, x) => s + x.sec, 0) / n) : 0,
     mistakes:R.filter(x => !x.ok || x.late).map(x => x.dish.name + ' – ' + (x.where === 'in' ? 'tại chỗ' : 'mang về') + ': ' + (x.err || 'trễ KPI')).join(' | ').slice(0, 900),
     app:appName() + ' · 3D', id:'pc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at:Date.now(),
