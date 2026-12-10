@@ -1100,6 +1100,7 @@ function buildRecipes(rows){
       d = byCode[r[1]] = { group:r[0], code:r[1], name:r[2], kpi:parseInt(r[3], 10) || 120, rule, vessel:r[5], items:[] };
       dishes.push(d); if (!groups.includes(r[0])) groups.push(r[0]);
     }
+    if (/^chè/i.test(d.name) && /^đá/i.test(r[6])) return; // quán để đá riêng: chè không cho đá vào món, kèm tô đá / đá mang về
     const alts = parseQty(r[7]), only = r[8].toLowerCase(), wild = /\s*\(loại nào cũng được\)\s*$/i.exec(r[6]);
     const item = { ing:r[6], alts, only:/mang/.test(only) ? 'out' : (/ch[oỗ]|qu[aá]n/.test(only) ? 'in' : ''), any:wild ? r[6].slice(0, wild.index) : '' };
     d.items.push(item);
