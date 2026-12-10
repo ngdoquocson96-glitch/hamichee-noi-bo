@@ -132,6 +132,10 @@
   .me small{ color:#5b6280; font-size:12px; }
   .quest{ margin-top:8px; padding-top:8px; border-top:2px dashed #9fd3b5; font-size:13.5px; } .quest div{ display:flex; justify-content:space-between; gap:6px; padding:3px 0; } .quest div.ok{ color:#0b8a4a; }
   .meta{ background:#fff8e1; border:2px solid #ffcc4e; border-radius:12px; padding:10px; margin:10px 0; font-size:14px; line-height:1.5; text-align:center; }
+  .me .lv{ display:inline-block; background:#00783E; color:#fff; border-radius:8px; padding:1px 7px; font-size:13px; margin-right:4px; }
+  .chest{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px; margin-top:6px; padding:6px 8px; background:#fff7df; border-radius:10px; font-weight:800; }
+  .chest .dots{ letter-spacing:1px; } .chest small{ width:100%; font-weight:600; color:#7a5b00; } .chest.ok{ background:#e3f7ea; }
+  .dept.quick{ border-color:#e0a800; box-shadow:0 4px 0 #e0a800; }
   .lvup{ font-size:17px; color:#c45a00; margin-bottom:4px; animation:fadepop .6s ease; }
   .chap.book{ background:#fff6f4; border-color:#e8a598; }
   .set{ border:2px solid #e3e6f0; border-radius:12px; padding:8px 10px; margin-bottom:8px; background:#fafbff; } .set.on{ border-color:#ffcc4e; background:#fff8e1; }
@@ -857,6 +861,13 @@ function bookMark(dept, key, ok, info){
 }
 function bookList(dept){ const b = prog()._book || {}; return Object.keys(b).filter(k => k.indexOf(dept + '|') === 0).map(k => Object.assign({ key:k.slice(dept.length + 1) }, b[k])); }
 const REVIEW_CH = learn => ({ id:'review', name:'Ôn lỗi sai', emoji:'📕', learn:learn || [] });
+const QUICK_CH = learn => ({ id:'quick', name:'Luyện nhanh', emoji:'⚡', learn:learn || [] });
+// Cấp Lv theo XP: lên Lv L cần tổng 200·L·(L−1) XP (Lv2 = 400, Lv5 = 4.000, Lv10 = 18.000, Lv20 = 76.000)
+const lvXP = L => 200 * L * (L - 1);
+function lvOf(xp){ let L = 1; while (xp >= lvXP(L + 1)) L++; return { L, cur:lvXP(L), next:lvXP(L + 1) }; }
+const WEEK_NEED = 5, WEEK_XP = 2000;
+const weekKey = () => { const t = new Date(); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return dstr(t); };
+function weekOf(p){ const w = weekKey(); if (!p._week || p._week.w !== w) p._week = { w, days:[], got:false }; return p._week; }
 const RANKS = [[0, '🌱 Tập sự'], [3000, '🥉 Hami Đồng'], [10000, '🥈 Hami Bạc'], [25000, '🥇 Hami Vàng'], [50000, '💎 Hami Kim cương'], [100000, '👑 Huyền thoại Hami']];
 function rankOf(xp){ let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; return { i, name:RANKS[i][1], cur:RANKS[i][0], next:RANKS[i + 1] ? RANKS[i + 1][0] : null }; }
 const dstr = t => t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate();
@@ -867,16 +878,25 @@ const QUESTS = [
   { id:'combo5', t:'Đạt combo 🔥5 trong 1 lượt', need:1, f:r => r.best >= 5 ? 1 : 0 },
   { id:'perfect', t:'1 lượt không sai câu nào', need:1, f:r => r.i >= r.qs.length && !r.wrong && r.qs.length >= 5 ? 1 : 0 },
   { id:'review', t:'Ôn lỗi sai 1 lượt', need:1, f:r => r.ch.id === 'review' ? 1 : 0, when:p => Object.keys(p._book || {}).length > 0 },
-  { id:'pc3', t:'Pha chế: ra đúng 3 món', need:3, f:r => r.pc ? r.ok : 0 },
+  { id:'pc3', t:'Pha chế: ra đúng 3 món', need:3, f:r => r.pc ? r.ok : 0, role:'pc' },
+  { id:'pc8', t:'Pha chế: ra đúng 8 món trong ngày', need:8, f:r => r.pc ? r.ok : 0, role:'pc' },
+  { id:'pv10', t:'Phục vụ: xử lý đúng 10 tình huống', need:10, f:r => r.dept.id === 'pv' && !r.shift ? r.ok : 0, role:'pv' },
+  { id:'tn5', t:'Thu ngân: tính đúng 5 câu tiền thối', need:5, f:r => r.chg || 0, role:'tn' },
+  { id:'tn10', t:'Thu ngân: xử lý đúng 10 tình huống', need:10, f:r => r.dept.id === 'tn' && !r.shift ? r.ok : 0, role:'tn' },
+  { id:'ct8', t:'Ca trưởng: xử lý đúng 8 tình huống', need:8, f:r => r.dept.id === 'ct' && !r.shift ? r.ok : 0, role:'ct' },
+  { id:'quick2', t:'Luyện nhanh ⚡ 2 lượt', need:2, f:r => r.ch.id === 'quick' ? 1 : 0 },
+  { id:'ok20', t:'Làm đúng 20 lần trong ngày', need:20, f:r => r.ok },
+  { id:'thi2', t:'Chơi 2 lượt Thi', need:2, f:(r, pass, exam) => exam && r.ch.id !== 'quick' ? 1 : 0 },
   { id:'gift5', t:'Nhận 5 món quà từ khách', need:5, f:r => r.gifts.length },
-  { id:'learn', t:'Học 1 màn đạt 2★', need:1, f:(r, pass, exam) => !exam && pass && r.ch.id !== 'review' ? 1 : 0 }
+  { id:'learn', t:'Học 1 màn đạt 2★', need:1, f:(r, pass, exam) => !exam && pass && r.ch.id !== 'review' && r.ch.id !== 'quick' ? 1 : 0 }
 ];
 function questsToday(p){
   const d = dToday();
   if (!p._day || p._day.d !== d){
     let h = [...(d + '|' + playerName())].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-    const pool = QUESTS.filter(q => q.id !== 'play2' && (q.id !== 'pc3' || canPlay('pc')) && (!q.when || q.when(p))), ids = ['play2'];
-    while (ids.length < 3 && pool.length){ ids.push(pool.splice(h % pool.length, 1)[0].id); h = (Math.imul(h, 1103515245) + 12345) >>> 0; }
+    const pool = QUESTS.filter(q => q.id !== 'play2' && (!q.role || canPlay(q.role)) && (!q.when || q.when(p))), ids = ['play2'];
+    const mine = pool.filter(q => q.role && q.role === myRole()); if (mine.length){ const q = mine[h % mine.length]; ids.push(q.id); pool.splice(pool.indexOf(q), 1); h = (Math.imul(h, 1103515245) + 12345) >>> 0; }
+    while (ids.length < 4 && pool.length){ ids.push(pool.splice(h % pool.length, 1)[0].id); h = (Math.imul(h, 1103515245) + 12345) >>> 0; }
     p._day = { d, q:Object.fromEntries(ids.map(i => [i, 0])), done:[] };
   }
   return p._day;
@@ -886,25 +906,28 @@ function afterRun(p, r, pass, exam){
   const day = questsToday(p);
   Object.keys(day.q).forEach(id => { if (day.done.includes(id)) return; const Q = QUESTS.find(x => x.id === id); if (!Q) return;
     day.q[id] = Math.min(Q.need, day.q[id] + Q.f(r, pass, exam)); if (day.q[id] >= Q.need){ day.done.push(id); out.quests.push(Q.t); out.xp += 300; } });
-  if (out.quests.length && day.done.length === Object.keys(day.q).length){ out.xp += 500; out.allDone = true; }
+  if (out.quests.length && day.done.length === Object.keys(day.q).length){ out.xp += 500; out.allDone = true;
+    const wk = weekOf(p); if (!wk.days.includes(day.d)) wk.days.push(day.d); if (!wk.got && wk.days.length >= WEEK_NEED){ wk.got = true; out.xp += WEEK_XP; out.chest = true; } }
   const s = p._streak || { last:'', n:0 }; if (s.last !== dToday()){ s.n = s.last === dYday() ? s.n + 1 : 1; s.last = dToday(); out.xp += Math.min(s.n, 7) * 50; } p._streak = s; out.streak = s.n;
   out.xp += r.score + (exam && pass ? 300 : 0) + out.sets.length * 1000;
-  const before = rankOf(p._xp || 0).i; p._xp = (p._xp || 0) + out.xp; const after = rankOf(p._xp); if (after.i > before) out.up = after.name;
+  const before = rankOf(p._xp || 0).i, lv0 = lvOf(p._xp || 0).L; p._xp = (p._xp || 0) + out.xp; const after = rankOf(p._xp); if (after.i > before) out.up = after.name;
+  const lv1 = lvOf(p._xp).L; if (lv1 > lv0) out.lv = lv1;
   return out;
 }
 function meCard(compact){
   const p = prog(), xp = p._xp || 0, rk = rankOf(xp), s = p._streak || { n:0, last:'' }, live = s.last === dToday() || s.last === dYday() ? s.n : 0;
-  const pct = rk.next ? Math.round((xp - rk.cur) / (rk.next - rk.cur) * 100) : 100, sets = (p._sets || []).map(id => (SETS.find(x => x.id === id) || {}).name).filter(Boolean);
+  const lv = lvOf(xp), pct = Math.round((xp - lv.cur) / (lv.next - lv.cur) * 100), wk = weekOf(p), sets = (p._sets || []).map(id => (SETS.find(x => x.id === id) || {}).name).filter(Boolean);
   let qh = '';
   if (!compact){ const day = questsToday(p); saveProg(p);
     qh = '<div class="quest"><b>🎯 Nhiệm vụ hôm nay</b>' + Object.keys(day.q).map(id => { const Q = QUESTS.find(x => x.id === id); if (!Q) return ''; const ok = day.done.includes(id);
-      return `<div class="${ok ? 'ok' : ''}"><span>${ok ? '✅' : '▫️'} ${esc(Q.t)}</span><span>${ok ? '+300' : day.q[id] + '/' + Q.need}</span></div>`; }).join('') + '<small>Mỗi nhiệm vụ +300 XP · xong cả 3 thêm +500 XP</small></div>'; }
-  return `<div class="me"><div class="rk"><b>${rk.name}</b><span>🔥 ${live} ngày liên tiếp</span></div><div class="xpbar"><i style="width:${pct}%"></i></div>
-    <small>${xp} XP · ${rk.next ? 'còn ' + (rk.next - xp) + ' XP lên ' + RANKS[rk.i + 1][1] : 'cấp cao nhất!'}${sets.length ? ' · 🏷️ ' + esc(sets[sets.length - 1]) : ''}</small>${qh}</div>`;
+      return `<div class="${ok ? 'ok' : ''}"><span>${ok ? '✅' : '▫️'} ${esc(Q.t)}</span><span>${ok ? '+300' : day.q[id] + '/' + Q.need}</span></div>`; }).join('') + `<small>Mỗi nhiệm vụ +300 XP · xong hết thêm +500 XP</small>`
+      + `<div class="chest ${wk.got ? 'ok' : ''}"><span>${wk.got ? '🎁 Đã mở rương tuần' : '📦 Rương tuần'} </span><span class="dots">${Array.from({ length:WEEK_NEED }, (_, i) => i < wk.days.length ? '🟩' : '⬜').join('')}</span><small>${wk.got ? 'Tuần sau có rương mới nha!' : 'Xong hết nhiệm vụ ' + WEEK_NEED + ' ngày trong tuần → +' + WEEK_XP + ' XP'}</small></div></div>`; }
+  return `<div class="me"><div class="rk"><b><span class="lv">Lv ${lv.L}</span> ${rk.name}</b><span>🔥 ${live} ngày liên tiếp</span></div><div class="xpbar"><i style="width:${pct}%"></i></div>
+    <small>${xp} XP · còn ${lv.next - xp} XP lên Lv ${lv.L + 1}${rk.next ? ' · ' + RANKS[rk.i + 1][1] + ' ở ' + rk.next + ' XP' : ''}${sets.length ? ' · 🏷️ ' + esc(sets[sets.length - 1]) : ''}</small>${qh}</div>`;
 }
 function metaBlock(r){ const m = r.meta; if (!m) return '';
-  return `<div class="meta">${m.up ? `<div class="lvup">🎉 LÊN CẤP: <b>${esc(m.up)}</b></div>` : ''}<b>+${m.xp} XP</b> · 🔥 Chuỗi ${m.streak} ngày` +
-    (m.quests.length ? '<br>🎯 Xong nhiệm vụ: ' + m.quests.map(esc).join(', ') + (m.allDone ? ' · <b>đủ 3/3 +500</b>' : '') : '') +
+  return `<div class="meta">${m.lv ? `<div class="lvup">⬆️ LÊN <b>Lv ${m.lv}</b>!</div>` : ''}${m.up ? `<div class="lvup">🎉 DANH HIỆU MỚI: <b>${esc(m.up)}</b></div>` : ''}${m.chest ? `<div class="lvup">🎁 Mở rương tuần +${WEEK_XP} XP</div>` : ''}<b>+${m.xp} XP</b> · 🔥 Chuỗi ${m.streak} ngày` +
+    (m.quests.length ? '<br>🎯 Xong nhiệm vụ: ' + m.quests.map(esc).join(', ') + (m.allDone ? ' · <b>xong hết +500</b>' : '') : '') +
     (m.sets.length ? '<br>🏅 Bộ sưu tập mới: ' + m.sets.map(esc).join(', ') + ' (+1000)' : '') + '</div>'; }
 function bookCard(d){ const n = bookList(d.id).length; if (!n) return '';
   return `<div class="chap book"><div class="hd"><span class="e">📕</span><span><b>Sổ lỗi sai (${n})</b><small>${d.pc ? 'Món' : 'Câu'} em từng làm sai. Làm đúng 2 lần liên tiếp thì được gạch khỏi sổ.</small></span></div>
@@ -986,6 +1009,7 @@ function makeChange(){
 function buildQuestions(dept, chId, mode){
   let pool;
   if (chId === 'shift') return shiftStage().qs.map(q => q.t === 'change' ? Object.assign(makeChange(), { _ch:q._ch, _dept:q._dept }) : q);
+  if (chId === 'quick'){ const all = []; dept.chapters.forEach(c => c.q.forEach(q => all.push(Object.assign({ _ch:c.id }, q)))); return shuffle(all).slice(0, 8).map(q => q.t === 'change' ? Object.assign(makeChange(), { _ch:q._ch }) : q); }
   if (chId === 'review') return shuffle(bookList(dept.id).map(e => { const c = dept.chapters.find(c => c.id === e.ch), q = c && c.q.find(x => qKey(x) === e.key); return q && Object.assign({ _ch:c.id }, q); }).filter(Boolean)).slice(0, 10);
   if (chId === 'final'){
     pool = []; dept.chapters.forEach(c => c.q.forEach(q => pool.push(Object.assign({ _ch:c.id }, q))));
@@ -1009,7 +1033,7 @@ function startRun(deptId, chId, mode){
   wipe();
   const dept = DATA.depts.find(d => d.id === deptId);
   if (dept && dept.pc) return pcStart(dept, chId, mode);
-  const ch = chId === 'final' ? { id:'final', name:'Sát hạch cuối', emoji:'🏆', learn:[] } : chId === 'review' ? REVIEW_CH() : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:[] } : dept.chapters.find(c => c.id === chId);
+  const ch = chId === 'final' ? { id:'final', name:'Sát hạch cuối', emoji:'🏆', learn:[] } : chId === 'review' ? REVIEW_CH() : chId === 'quick' ? QUICK_CH() : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:[] } : dept.chapters.find(c => c.id === chId);
   const qs = buildQuestions(dept, chId, mode);
   if (!qs.length){ toast('Sổ lỗi trống — giỏi quá! 🎉'); chapterMenu(deptId); return; }
   RUN = { dept, ch, mode, qs, n0:qs.length, i:0, ok:0, wrong:0, hearts:3, score:0, streak:0, best:0, mistakes:[], gifts:[], t0:Date.now(), leftTab:0, over:false };
@@ -1221,7 +1245,7 @@ function judge(ok, your, right){
   const q = NPC.q, exam = isExam();
   let gain = 0, rq = false;
   if (ok){
-    if (!q._again) RUN.ok++; RUN.streak++; RUN.best = Math.max(RUN.best, RUN.streak);
+    if (!q._again){ RUN.ok++; if (q.change) RUN.chg = (RUN.chg || 0) + 1; } RUN.streak++; RUN.best = Math.max(RUN.best, RUN.streak);
     const bonus = exam && RUN.qStart ? Math.round(Math.max(0, 1 - (performance.now() - RUN.qStart) / 1000 / RUN.qLim) * 50) : 0;
     gain = Math.round((100 + bonus) * (1 + Math.min(RUN.streak - 1, 10) * 0.1)); RUN.score += gain;
     SFX.ok(); setTimeout(SFX.coin, 150); vibrate(20);
@@ -1275,11 +1299,12 @@ function finish(){
   // lưu tiến độ
   const p = prog(), d = dp(p, r.dept.id);
   if (r.ch.id === 'final'){ if (pass) d.final = { date:new Date().toLocaleDateString('vi-VN'), score:r.score, wrong:r.wrong }; }
-  else if (r.ch.id !== 'review'){ const c = d.ch[r.ch.id] || (d.ch[r.ch.id] = {}); if (exam){ if (pass){ c.pass = true; c.thi = Math.max(c.thi || 0, stars); } } else c.hoc = Math.max(c.hoc || 0, stars); }
+  else if (r.ch.id !== 'review' && r.ch.id !== 'quick'){ const c = d.ch[r.ch.id] || (d.ch[r.ch.id] = {}); if (exam){ if (pass){ c.pass = true; c.thi = Math.max(c.thi || 0, stars); } } else c.hoc = Math.max(c.hoc || 0, stars); }
   r.meta = afterRun(p, r, pass, exam); saveProg(p);
   sendResult(r, stars, pass, false);
   if (pass){ SFX.win(); confetti(); player.cheer = 2.5; } else SFX.lose();
-  if (r.meta.up && !pass){ confetti(); player.cheer = 2; }
+  if ((r.meta.up || r.meta.lv) && !pass){ confetti(); player.cheer = 2; }
+  if (r.meta.lv) setPlayerTag();
   showResult(r, stars, pass); renderBar();
 }
 function sendResult(r, stars, pass, quit){
@@ -1569,6 +1594,7 @@ function pcOrders(dept, chId, mode){
   if (chId === 'final'){ pool = PC.dishes; n = 8; }
   else if (chId === 'shift'){ const sp = shiftStage().pc, L = shuffle(PC.dishes.slice()).slice(0, sp.n).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 }));
     if (sp.out && L[1]){ const X = outIng(L[1].dish); if (X){ L[1].outOf = X; for (let k = 2; k < L.length; k++) if (L[k].dish.items.some(it => it.ing === X)) L[k].dish = altDish(L[k].dish, X); } } return L; }
+  else if (chId === 'quick') return shuffle(PC.dishes.slice()).slice(0, 3).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 }));
   else if (chId === 'review'){ const ks = new Set(bookList(dept.id).map(e => e.key)); return shuffle(PC.dishes.filter(d => ks.has('dish:' + d.name))).slice(0, 6).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 })); }
   else { pool = dept.chapters.find(c => c.id === chId).dishes; n = mode === 'hoc' ? Math.min(6, pool.length) : 6; }
   let list = [];
@@ -1578,7 +1604,7 @@ function pcOrders(dept, chId, mode){
 }
 function pcStart(dept, chId, mode){
   if (!PC){ toast('Chưa tải được công thức — mở mạng rồi thử lại nha'); return; }
-  const ch = chId === 'final' ? { id:'final', name:'Giờ cao điểm', emoji:'🔥', learn:PC_LEARN } : chId === 'review' ? REVIEW_CH(PC_LEARN) : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:PC_LEARN, dishes:PC.dishes } : dept.chapters.find(c => c.id === chId);
+  const ch = chId === 'final' ? { id:'final', name:'Giờ cao điểm', emoji:'🔥', learn:PC_LEARN } : chId === 'review' ? REVIEW_CH(PC_LEARN) : chId === 'quick' ? QUICK_CH(PC_LEARN) : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:PC_LEARN, dishes:PC.dishes } : dept.chapters.find(c => c.id === chId);
   if (!ch){ chapterMenu('pc'); return; }
   const qs = pcOrders(dept, chId, mode);
   if (!qs.length){ toast('Sổ lỗi trống — giỏi quá! 🎉'); chapterMenu(dept.id); return; }
@@ -1591,8 +1617,8 @@ function pcStart(dept, chId, mode){
   const run = RUN; pcCashierLoop(run);
   const go = () => { if (RUN !== run) return; if (run.rush){ pcSpawn(); run.nextAt = performance.now() + 9000; } else pcSpawn(); };
   clearInterval(PCT); PCT = setInterval(() => pcTick(run), 250);
-  if (mode === 'hoc' && chId !== 'final' && chId !== 'review') lesson(ch, go);
-  else { toast((chId === 'final' ? '🔥 Giờ cao điểm: ' : chId === 'review' ? '📕 ' : chId === 'shift' ? '🕐 ' : '⏱️ Thi: ') + ch.name, 1400); setTimeout(go, 900); }
+  if (mode === 'hoc' && chId !== 'final' && chId !== 'review' && chId !== 'quick') lesson(ch, go);
+  else { toast((chId === 'final' ? '🔥 Giờ cao điểm: ' : chId === 'review' ? '📕 ' : chId === 'quick' ? '⚡ ' : chId === 'shift' ? '🕐 ' : '⏱️ Thi: ') + ch.name, 1400); setTimeout(go, 900); }
 }
 function pcSpawn(){
   const run = RUN; if (!run || run.over || run.spawned >= run.qs.length) return;
@@ -1788,7 +1814,7 @@ function shiftEnd(quit){
   const done = S.k >= S.stages.length && S.hearts > 0, pass = !quit && done && ok / total >= 0.8;
   const p = prog(), sh = p._shift || (p._shift = { n:0 }); sh.n++;
   if (pass){ sh.pass = new Date().toLocaleDateString('vi-VN'); sh.best = Math.max(sh.best || 0, ok); }
-  const rr = { score:S.score, ok, wrong:S.mistakes.length, qs:{ length:total }, i:done ? total : 0, best:S.best, gifts:S.gifts, ch:{ id:'shift', name:'Ca làm trọn vẹn' }, pc:false, newSets:S.newSets };
+  const rr = { score:S.score, ok, wrong:S.mistakes.length, qs:{ length:total }, i:done ? total : 0, best:S.best, gifts:S.gifts, ch:{ id:'shift', name:'Ca làm trọn vẹn' }, dept:{ id:'shift' }, shift:true, pc:false, newSets:S.newSets };
   if (!quit) rr.meta = afterRun(p, rr, pass, true);
   saveProg(p);
   const name = playerName();
@@ -2150,7 +2176,7 @@ function titleScreen(){
     ensureAudio(); pinGate(n, () => { store(K.name, n); setPlayerTag(); SFX.ok(); if (myRole() || DEBUG) deptMenu(); else rolePick(deptMenu); });
   };
 }
-function setPlayerTag(){ const n = playerName(); if (!n) return; if (player.tag){ player.root.remove(player.tag); player.tag.material.map.dispose(); player.tag.material.dispose(); } player.tag = labelSprite(n, 'rgba(0,120,62,.9)'); player.tag.position.y = player.m.h + 0.22; player.root.add(player.tag); }
+function setPlayerTag(){ const n = playerName(); if (!n) return; if (player.tag){ player.root.remove(player.tag); player.tag.material.map.dispose(); player.tag.material.dispose(); } player.tag = labelSprite('Lv' + lvOf(prog()._xp || 0).L + ' · ' + n, 'rgba(0,120,62,.9)'); player.tag.position.y = player.m.h + 0.22; player.root.add(player.tag); }
 function deptMenu(){
   if (!myRole() && !DEBUG) return rolePick(deptMenu);
   renderBar();
@@ -2183,6 +2209,7 @@ function chapterMenu(deptId){
       <button class="thi ${open ? '' : 'lock'}" data-c="${c.id}" data-m="thi" ${open ? '' : 'data-lock="1"'}>${open ? '⏱️ Thi' : '🔒 Thi'}<span>${s.pass ? '✅ ' + '★'.repeat(s.thi) : open ? (d.pc ? '6 món · có KPI · 3 tim' : Math.min(10, c.q.length) + ' tình huống · 3 tim') : 'Học đạt 2★ để mở'}</span></button></div></div>`;
   }).join('');
   showPanel(`<button class="x" id="back">‹</button><h2 class="ttl">${d.emoji} ${esc(d.name)}</h2><p class="sub">${esc(d.intro)}</p>
+    <button class="dept quick" id="quick-go"><span class="e" style="background:#ffcc4e55">⚡</span><span><b>Luyện nhanh</b><small>${d.pc ? '3 món ngẫu nhiên' : '8 tình huống trộn mọi màn'}, có giải thích. Chơi bao nhiêu lượt cũng được — cày XP lên Lv cho quen tay!</small></span><span class="pr">▶</span></button>
     ${rows}
     ${bookCard(d)}
     <div class="chap final"><div class="hd"><span class="e">${d.pc ? '🔥' : '🏆'}</span><span><b>${d.pc ? 'Giờ cao điểm (sát hạch)' : 'Sát hạch cuối'}</b><small>${d.pc ? '8 món trộn mọi nhóm, khách tới liên tục, phiếu dồn · đúng ≥ 7/8 · 3 tim' : '20 tình huống trộn tất cả màn · đúng ≥ 18/20 · 3 tim'}</small></span></div>
@@ -2194,12 +2221,14 @@ function chapterMenu(deptId){
     startRun(d.id, b.dataset.c, b.dataset.m);
   });
   if ($('book-see')) $('book-see').onclick = () => bookScreen(d.id);
+  $('quick-go').onclick = () => startRun(d.id, 'quick', 'hoc');
 }
 function showResult(r, stars, pass){
   const exam = isExam(), total = r.n0 || r.qs.length, title = r.ch.id === 'final' ? 'Sát hạch cuối' : r.ch.name;
   const mist = r.mistakes.map(m => `<div class="mist">${esc(m.q)}<br><span class="w">Em chọn: ${esc(m.your)}</span><br><span class="r">✔ ${esc(m.right)}</span>${m.why ? '<br>' + esc(m.why) : ''}</div>`).join('');
   let head;
   if (exam) head = `<div class="stamp ${pass ? 'pass' : 'fail'}">${pass ? 'ĐẠT' : 'CHƯA ĐẠT'}</div>`;
+  else if (r.ch.id === 'quick') head = `<div class="stamp pass">LUYỆN XONG ⚡</div><p class="sub">Luyện càng nhiều càng quen tay — chơi tiếp lượt nữa nha!</p>`;
   else if (r.ch.id === 'review') head = `<div class="stamp pass">ĐÃ ÔN</div><p class="sub">Gạch được ${r.fixed || 0} lỗi khỏi sổ · còn ${bookList(r.dept.id).length} lỗi</p>`;
   else head = `<div class="stamp ${pass ? 'pass' : 'fail'}">${pass ? 'MỞ KHÓA THI' : 'HỌC THÊM NHA'}</div>`;
   const cert = r.ch.id === 'final' && pass ? `<div class="cert">🏅<div class="b">${esc(r.dept.badge)}</div><div class="n">${esc(playerName())}</div><div>đã vượt qua Sát hạch bộ phận ${esc(r.dept.name)}<br>${new Date().toLocaleDateString('vi-VN')} · ${r.ok}/${total} đúng</div></div><div class="note">📸 Chụp màn hình này gửi quản lý nha!</div>` : '';
@@ -2210,7 +2239,7 @@ function showResult(r, stars, pass){
     ${r.pc ? pcSummary(r) : ''}
     ${r.gifts.length ? `<div class="cert" style="padding:10px"><b>🎁 Khách tặng em ${r.gifts.length} món quà</b><div style="font-size:22px;margin-top:4px">${giftLine(r.gifts)}</div></div>` : ''}
     ${exam && !pass ? `<p class="sub">${r.hearts <= 0 ? 'Hết 3 tim rồi.' : ''} Ôn lại phần dưới rồi thi lại nha — mỗi lần thi là bộ tình huống khác.</p>` : ''}
-    ${!exam && pass && r.ch.id !== 'review' ? `<p class="sub">Giỏi lắm! Màn <b>Thi</b> của "${esc(title)}" đã mở 🔓</p>` : ''}
+    ${!exam && pass && r.ch.id !== 'review' && r.ch.id !== 'quick' ? `<p class="sub">Giỏi lắm! Màn <b>Thi</b> của "${esc(title)}" đã mở 🔓</p>` : ''}
     ${mist ? '<h3 style="margin:12px 0 4px">Câu cần nhớ</h3>' + mist : '<p class="sub">Không sai câu nào. Xuất sắc! 💯</p>'}
     <button class="btn y" id="r-again">🔁 Chơi lại</button><button class="btn w" id="r-menu">‹ Chọn màn khác</button>
     <div class="note" id="r-save">${playerName() ? 'Đã lưu kết quả, sẽ gửi cho quản lý khi có mạng.' : ''}</div>`);
