@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>HAMICHEE — Ca Làm Hami (Học & Thi)</title>
-<meta name="theme-color" content="#1d2440">
+<meta name="theme-color" content="#00783E">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
 
   /* ---------- HUD ---------- */
   #hud{ position:fixed; left:0; right:0; top:0; padding:calc(8px + env(safe-area-inset-top)) 10px 0; display:flex; gap:8px; align-items:flex-start; pointer-events:none; z-index:5; }
-  .pill{ background:rgba(29,36,64,.88); color:#fff; border:2px solid #fff; border-radius:12px; padding:5px 10px; font-weight:800; font-size:14px; box-shadow:0 3px 0 rgba(0,0,0,.25); white-space:nowrap; }
+  .pill{ background:rgba(0,96,48,.9); color:#fff; border:2px solid #ffe08a; border-radius:12px; padding:5px 10px; font-weight:800; font-size:14px; box-shadow:0 3px 0 rgba(0,0,0,.25); white-space:nowrap; }
   #hearts{ letter-spacing:1px; }
   #hud .mid{ flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
   #tbar{ width:min(260px, 42vw); height:10px; border-radius:6px; background:rgba(0,0,0,.35); border:2px solid #fff; overflow:hidden; }
@@ -74,6 +74,10 @@
   #panel.title .logo{ display:none; }
   #panel.title .box{ max-height:58%; }
   @media (max-height:480px){ #panel.title::after{ display:none; } #panel.title::before{ font-size:28px; top:8px; } }
+  @media (max-height:500px){ #mk{ max-height:calc(100vh - 64px - env(safe-area-inset-bottom)); overflow-y:auto; gap:5px; padding:7px; }
+    #mk-shelf{ max-height:none; overflow:visible; } #mk-rc{ max-height:none; }
+    .mk-act{ position:sticky; bottom:-7px; background:#fff; padding:5px 0; z-index:1; }
+    #kp .box, #ck .box{ max-height:calc(100vh - 70px); overflow-y:auto; } #kp, #ck{ padding-bottom:calc(58px + env(safe-area-inset-bottom)); } }
   #panel .box{ width:100%; max-width:560px; max-height:100%; overflow-y:auto; padding:16px; }
   .ttl{ margin:0 0 4px; font-size:22px; font-weight:900; color:var(--navy); }
   .sub{ margin:0 0 12px; color:#5b6280; font-size:14px; line-height:1.4; }
@@ -120,8 +124,8 @@
   .x{ float:right; border:none; background:#eef1fb; border-radius:10px; width:36px; height:36px; font-size:18px; font-weight:900; }
 
   /* ---------- Thanh menu dưới (giống ảnh) ---------- */
-  #bar{ position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:4px; padding:5px 6px calc(5px + env(safe-area-inset-bottom)); background:linear-gradient(#2b3a67,#1d2440); border-top:3px solid #0f1428; }
-  #bar button{ flex:1; display:flex; align-items:center; justify-content:center; gap:5px; background:#141a33; color:#fff; border:2px solid #45568f; border-radius:8px;
+  #bar{ position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:4px; padding:5px 6px calc(5px + env(safe-area-inset-bottom)); background:linear-gradient(#0b8a4a,#00542b); border-top:3px solid #003d1f; }
+  #bar button{ flex:1; display:flex; align-items:center; justify-content:center; gap:5px; background:#00602f; color:#fff; border:2px solid #2fa36a; border-radius:8px;
                padding:7px 2px; font-size:11px; font-weight:900; letter-spacing:.5px; text-transform:uppercase; min-width:0; }
   #bar button .i{ font-size:18px; }
   @media (max-width:440px){ #bar button{ flex-direction:column; gap:1px; font-size:10px; letter-spacing:0; padding:5px 2px; } #bar button .i{ font-size:17px; } } #bar button:active{ background:#2b3a67; }
@@ -136,7 +140,8 @@
   @media (min-width:700px){ #dlg-text{ font-size:17.5px; } .ch{ font-size:16px; } }
   /* ---------- Quầy pha chế ---------- */
   #mk{ position:fixed; left:6px; right:6px; bottom:calc(60px + env(safe-area-inset-bottom)); z-index:9; max-width:720px; margin:0 auto; padding:10px; display:flex; flex-direction:column; gap:7px; max-height:70vh; }
-  .mk-top{ display:flex; gap:8px; align-items:flex-start; }
+  .mk-top{ display:flex; gap:8px; align-items:stretch; }
+  #mk-cupview{ width:66px; min-height:78px; flex:none; border-radius:10px; background:#fffbea; border:2px solid #e0b23a; }
   #mk-ticket{ background:#fffbea; border:2px dashed #e0b23a; border-radius:10px; padding:6px 9px; font-size:14px; line-height:1.35; flex:1; }
   #mk-ticket .w{ font-weight:900; } #mk-ticket .w.in{ color:#0a7a45; } #mk-ticket .w.out{ color:#c2410c; }
   #mk-kpi{ font-weight:900; color:var(--navy); margin-left:4px; } #mk-kpi.late{ color:#d93a3a; }
@@ -204,7 +209,7 @@
 </div>
 
 <div id="mk" class="box hidden">
-  <div class="mk-top"><div id="mk-ticket"></div><div class="mk-tb"><button id="mk-recipe" class="mini">📖 Công thức</button><button id="mk-hide" class="mini">▾ Ẩn</button></div></div>
+  <div class="mk-top"><canvas id="mk-cupview"></canvas><div id="mk-ticket"></div><div class="mk-tb"><button id="mk-recipe" class="mini">📖 Công thức</button><button id="mk-hide" class="mini">▾ Ẩn</button></div></div>
   <div id="mk-rc" class="hidden"></div>
   <div id="mk-ves"></div>
   <div id="mk-tabs"></div>
@@ -403,19 +408,21 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8fd18a');
 scene.fog = new THREE.Fog('#8fd18a', 26, 46);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
-scene.add(new THREE.HemisphereLight('#fffaf0', '#6a9a5c', 1.25));
-const sun = new THREE.DirectionalLight('#fff1d6', 1.7);
+scene.add(new THREE.HemisphereLight('#fff3dc', '#a88a5e', 1.3));
+const sun = new THREE.DirectionalLight('#ffe2b8', 1.9);
 sun.position.set(7, 16, 9); sun.castShadow = true; sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left:-15, right:15, top:15, bottom:-15, near:1, far:45 }); sun.shadow.bias = -0.0008;
 scene.add(sun);
 
 // vật liệu hoạt hình (toon) dùng chung
-const GRAD = new THREE.DataTexture(new Uint8Array([110, 110, 110, 255, 190, 190, 190, 255, 255, 255, 255, 255]), 3, 1);
+const GRAD = new THREE.DataTexture(new Uint8Array([140, 140, 140, 255, 188, 188, 188, 255, 228, 228, 228, 255, 255, 255, 255, 255]), 4, 1);
 GRAD.minFilter = GRAD.magFilter = THREE.NearestFilter; GRAD.needsUpdate = true;
 const MC = {};
 const mat = (c, o) => { const k = c + (o ? JSON.stringify(o) : ''); return MC[k] || (MC[k] = new THREE.MeshToonMaterial(Object.assign({ color:c, gradientMap:GRAD }, o || {}))); };
 const GC = {}; const geo = (k, f) => GC[k] || (GC[k] = f()); // geometry dùng chung — KHÔNG dispose
-const SHADOW_MAT = new THREE.MeshBasicMaterial({ color:'#000', transparent:true, opacity:.22, depthWrite:false });
+const SHADOW_MAT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(50,30,12,.55)'); r.addColorStop(.55, 'rgba(50,30,12,.28)'); r.addColorStop(1, 'rgba(50,30,12,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false }); })();
 function box(w, h, d, c, x = 0, y = 0, z = 0, parent = scene){ const m = new THREE.Mesh(geo(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
 function cyl(rt, rb, h, c, x = 0, y = 0, z = 0, seg = 12, parent = scene){ const m = new THREE.Mesh(geo(`c${rt},${rb},${h},${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
 function sph(r, c, x = 0, y = 0, z = 0, parent = scene, seg = 14){ const m = new THREE.Mesh(geo(`s${r},${seg}`, () => new THREE.SphereGeometry(r, seg, Math.max(6, seg - 4))), typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; }
@@ -598,7 +605,7 @@ const HAIRS = ['#2b1d16', '#3d2817', '#5a3b22', '#1a1a1a', '#7a5230'];
 function makeChar(o = {}){
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skin = mat(o.skin || pick(SKINS)), shirt = mat(o.shirt || pick(SHIRTS)), pants = mat(o.pants || pick(['#34406b', '#4a4a4a', '#6b4b3a', '#2f5d8a'])), hairM = mat(o.hair || pick(HAIRS));
-  const sh = new THREE.Mesh(geo('shadow', () => new THREE.CircleGeometry(0.3, 16)), SHADOW_MAT);
+  const sh = new THREE.Mesh(geo('shadow2', () => new THREE.PlaneGeometry(0.78, 0.78)), SHADOW_MAT);
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; root.add(sh);
   const leg = x => { const g = new THREE.Group(); g.position.set(x, 0.3, 0); body.add(g); cyl(0.065, 0.06, 0.26, pants, 0, -0.13, 0, 8, g); box(0.11, 0.07, 0.17, '#3a2a22', 0, -0.27, 0.03, g); return g; };
   const legL = leg(-0.09), legR = leg(0.09);
@@ -610,7 +617,7 @@ function makeChar(o = {}){
   const head = new THREE.Group(); head.position.y = 0.92; body.add(head);
   sph(0.27, skin, 0, 0.05, 0, head, 18);
   // mặt
-  [-0.09, 0.09].forEach(x => { sph(0.038, '#1d1d1d', x, 0.07, 0.24, head, 8).scale.set(1, 1.25, 0.6); sph(0.012, '#ffffff', x + 0.012, 0.09, 0.27, head, 6); });
+  const eyes = []; [-0.09, 0.09].forEach(x => { const e = sph(0.038, '#1d1d1d', x, 0.07, 0.24, head, 8); e.scale.set(1, 1.25, 0.6); eyes.push(e); eyes.push(sph(0.012, '#ffffff', x + 0.012, 0.09, 0.27, head, 6)); });
   [-0.16, 0.16].forEach(x => { const b = sph(0.045, mat('#ff9aa8', { transparent:true, opacity:.6 }), x, -0.02, 0.215, head, 8); b.scale.set(1.2, 0.6, 0.3); b.castShadow = false; });
   const mouth = box(0.07, 0.018, 0.02, '#8a2a2a', 0, -0.06, 0.255, head); mouth.castShadow = false;
   // tóc / nón
@@ -626,11 +633,11 @@ function makeChar(o = {}){
   if (o.glasses){ [-0.09, 0.09].forEach(x => { const r = new THREE.Mesh(geo('glass', () => new THREE.TorusGeometry(0.055, 0.012, 6, 14)), mat('#222')); r.position.set(x, 0.07, 0.26); head.add(r); }); }
   const k = o.scale || 1; root.scale.setScalar(k);
   root.traverse(o => { if (o.isMesh) o.castShadow = false; }); // đã có bóng tròn giả
-  return { root, body, legL, legR, armL, armR, head, mouth, h:1.3 * k };
+  return { root, body, legL, legR, armL, armR, head, mouth, eyes, h:1.3 * k };
 }
 function makeTrainer(){ // Chị Chè: thân ly chè, búi tóc cài hạt đác, tạp dề xanh
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const sh = new THREE.Mesh(geo('shadow', () => new THREE.CircleGeometry(0.3, 16)), SHADOW_MAT); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; root.add(sh);
+  const sh = new THREE.Mesh(geo('shadow2', () => new THREE.PlaneGeometry(0.78, 0.78)), SHADOW_MAT); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.015; root.add(sh);
   const leg = x => { const g = new THREE.Group(); g.position.set(x, 0.22, 0); body.add(g); cyl(0.05, 0.05, 0.18, '#ffe0c7', 0, -0.09, 0, 8, g); box(0.1, 0.06, 0.15, '#7a4628', 0, -0.19, 0.03, g); return g; };
   const legL = leg(-0.08), legR = leg(0.08);
   cyl(0.2, 0.17, 0.2, '#8a4a22', 0, 0.32, 0, 18, body);          // phần chè nâu
@@ -689,6 +696,10 @@ class Actor {
     if (this.cheer > 0){ this.cheer -= dt; m.armL.rotation.z = -2.4 + Math.sin(this.t * 18) * 0.3; m.armR.rotation.z = 2.4 - Math.sin(this.t * 18) * 0.3; m.body.position.y = Math.abs(Math.sin(this.t * 10)) * 0.12; }
     else { m.armL.rotation.z = 0; m.armR.rotation.z = 0; }
     if (this.bubble) this.bubble.position.y = m.h + 0.62 + Math.sin(this.t * 6) * 0.05;
+    if (m.eyes){ this.bk = (this.bk == null ? 1 + Math.random() * 3 : this.bk) - dt; if (this.bk < -0.13) this.bk = 2 + Math.random() * 3;
+      const sy = this.bk < 0 ? 0.12 : 1; m.eyes.forEach((e, i) => { e.scale.y = (i % 2 ? 1 : 1.25) * sy; }); }
+    if (!moving && !(this.cheer > 0)) m.head.rotation.z = Math.sin(this.t * 1.3) * 0.05; else m.head.rotation.z = 0;
+    if (!(this.cheer > 0) && this.root.children.some(c => c.userData && c.userData.bowl !== undefined)){ m.armL.rotation.x = m.armR.rotation.x = -1.15; }
   }
 }
 
@@ -711,7 +722,7 @@ function resize(){
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-function camOffset(){ const a = camera.aspect; return a < 0.8 ? new THREE.Vector3(0, 16.5, 11.5) : a < 1.3 ? new THREE.Vector3(0, 11.5, 8.5) : new THREE.Vector3(0, 10, 8); }
+function camOffset(){ const a = camera.aspect; if (a < 0.8 && RUN && RUN.pc) return new THREE.Vector3(0, 13.5, 9.8); return a < 0.8 ? new THREE.Vector3(0, 16.5, 11.5) : a < 1.3 ? new THREE.Vector3(0, 11.5, 8.5) : new THREE.Vector3(0, 10, 8); }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 let downAt = null;
@@ -998,7 +1009,7 @@ function judge(ok, your, right){
     gain = Math.round((100 + bonus) * (1 + Math.min(RUN.streak - 1, 10) * 0.1)); RUN.score += gain;
     SFX.ok(); setTimeout(SFX.coin, 150); vibrate(20);
     NPC.actor.emote(NPC.kind === 'customer' ? '😊' : '👍', 1600); NPC.actor.cheer = 0.9; player.cheer = 0.6;
-    giveGift(NPC.actor, NPC.kind);
+    giveGift(NPC.actor, NPC.kind); burstAt(NPC.actor, 1.4);
     const sc = NPC.actor.root.position.clone().setY(1.6).project(camera); popAt((sc.x + 1) / 2 * innerWidth, (1 - sc.y) / 2 * innerHeight, '+' + gain);
   } else {
     RUN.wrong++; RUN.streak = 0; if (exam) RUN.hearts--;
@@ -1059,6 +1070,54 @@ function sendResult(r, stars, pass, quit){
     mistakes:r.mistakes.map(m => m.q.slice(0, 70) + ' → ' + m.your.slice(0, 50)).join(' | ').slice(0, 900),
     app:appName(), id:'thi' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at:Date.now() });
   flushOutbox();
+}
+
+
+/* ---------- hiệu ứng: hạt lấp lánh + cửa sổ xem ly ---------- */
+const SPARK_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+  const t = new THREE.CanvasTexture(c); return t; })();
+const PN = LOW ? 40 : 72, pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pLife = new Float32Array(PN), pVel = Array.from({ length:PN }, () => new THREE.Vector3());
+for (let i = 0; i < PN; i++) pPos[i * 3 + 1] = -99;
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const parts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size:0.2, map:SPARK_TEX, vertexColors:true, transparent:true, depthWrite:false }));
+parts.frustumCulled = false; parts.renderOrder = 30; scene.add(parts);
+const _pc = new THREE.Color();
+function burst(at, n = 22, cols = ['#ffcc4e', '#00a854', '#ffffff', '#ff8fa3']){
+  let k = 0; for (let i = 0; i < PN && k < n; i++) if (pLife[i] <= 0){
+    pLife[i] = 0.7 + Math.random() * 0.45; pPos[i * 3] = at.x; pPos[i * 3 + 1] = at.y; pPos[i * 3 + 2] = at.z;
+    pVel[i].set((Math.random() - 0.5) * 2.6, 1.5 + Math.random() * 2.2, (Math.random() - 0.5) * 2.6);
+    _pc.set(cols[k % cols.length]); pCol[i * 3] = _pc.r; pCol[i * 3 + 1] = _pc.g; pCol[i * 3 + 2] = _pc.b; k++; }
+  pGeo.attributes.color.needsUpdate = true; pGeo.attributes.position.needsUpdate = true;
+}
+function updParts(dt){
+  let live = false; for (let i = 0; i < PN; i++){ if (pLife[i] <= 0) continue; live = true; pLife[i] -= dt; const v = pVel[i]; v.y -= 6 * dt;
+    pPos[i * 3] += v.x * dt; pPos[i * 3 + 1] += v.y * dt; pPos[i * 3 + 2] += v.z * dt; if (pLife[i] <= 0) pPos[i * 3 + 1] = -99; }
+  if (live) pGeo.attributes.position.needsUpdate = true;
+}
+const burstAt = (actor, y = 1.2) => burst(actor.root.position.clone().setY(y));
+// ly đang làm hiện phóng to trong bảng làm món (vẽ góc dưới canvas rồi chép sang ô #mk-cupview)
+const cupScene = new THREE.Scene(); cupScene.add(new THREE.HemisphereLight('#fff8ec', '#c9a27a', 1.5));
+{ const l = new THREE.DirectionalLight('#fff1d6', 1.5); l.position.set(1, 2.5, 2); cupScene.add(l); }
+const cupCam = new THREE.PerspectiveCamera(30, 0.8, 0.05, 5); let cupSpin = 0; const _rs = new THREE.Vector2();
+function renderCupView(dt){
+  if (!RUN || !RUN.pc || !RUN.cur || $('mk').classList.contains('hidden')) return;
+  const cv = $('mk-cupview'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const pr = renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const ctx = cv.getContext('2d'), g = RUN.cur.cup;
+  if (!g || !g.visible){ ctx.clearRect(0, 0, W, H); ctx.font = (28 * pr) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = .45; ctx.fillText('🥤', W / 2, H / 2 - 6 * pr); ctx.globalAlpha = 1;
+    ctx.font = 'bold ' + (10 * pr) + 'px sans-serif'; ctx.fillStyle = '#8a6d1f'; ctx.fillText('lấy ly/tô', W / 2, H - 10 * pr); return; }
+  const par = g.parent, px = g.position.x, py = g.position.y, pz = g.position.z, u = g.userData;
+  cupScene.add(g); g.position.set(0, 0, 0); cupSpin += dt * 0.7; g.rotation.y = cupSpin;
+  if (u.pop > 0){ u.pop = Math.max(0, u.pop - dt * 0.9); } g.scale.setScalar(1 + (u.pop || 0));
+  cupCam.aspect = w / h; cupCam.fov = u.bowl ? 34 : 38; cupCam.updateProjectionMatrix();
+  cupCam.position.set(0, u.h + 0.3, u.bowl ? 0.62 : 0.78); cupCam.lookAt(0, u.h * 0.42, 0);
+  renderer.getSize(_rs); renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
+  renderer.setClearColor('#fffbea', 1); renderer.render(cupScene, cupCam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, _rs.x, _rs.y);
+  ctx.clearRect(0, 0, W, H); ctx.drawImage(renderer.domElement, 0, renderer.domElement.height - H, W, H, 0, 0, W, H);
+  g.scale.setScalar(1); g.rotation.y = 0; if (par) par.add(g); else cupScene.remove(g); g.position.set(px, py, pz);
 }
 
 /* =====================================================================
@@ -1243,19 +1302,20 @@ const PCUPS = new Set();
 function makeCup(vessel){ // ly/tô 3D, đầy dần theo lớp nguyên liệu
   const g = new THREE.Group(), bowl = vessel === 'Tô' || /mâm|đĩa/i.test(vessel || '');
   const r1 = bowl ? 0.2 : 0.11, r2 = bowl ? 0.12 : 0.085, h = bowl ? 0.15 : 0.3;
-  const shell = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 18, 1, true), new THREE.MeshToonMaterial({ color:bowl ? '#ffffff' : '#d9eef7', gradientMap:GRAD, transparent:!bowl, opacity:bowl ? 1 : 0.5, side:THREE.DoubleSide }));
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 18, 1, true), new THREE.MeshToonMaterial({ color:bowl ? '#ffffff' : '#d9eef7', gradientMap:GRAD, transparent:!bowl, opacity:bowl ? 1 : 0.26, depthWrite:bowl, side:THREE.DoubleSide }));
+  if (!bowl) shell.renderOrder = 2;
   shell.position.y = h / 2; g.add(shell);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2, 0.02, 18), mat(bowl ? '#cfd8de' : '#bcd3de')); base.position.y = 0.01; g.add(base);
   g.userData = { bowl, r1, r2, h, n:0, layers:[] }; PCUPS.add(g); return g;
 }
 function cupAdd(g, color){
   const u = g.userData, k = Math.min(u.n, 7), th = u.h / 8, y0 = 0.02 + k * th, f = (y0 + th / 2) / u.h, r = (u.r2 + (u.r1 - u.r2) * f) * 0.94;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, th * 0.98, 16), new THREE.MeshToonMaterial({ color, gradientMap:GRAD }));
-  m.position.y = y0 + th / 2; g.add(m); u.layers.push(m); u.n++;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, th * 0.86, 16), new THREE.MeshToonMaterial({ color, gradientMap:GRAD }));
+  m.position.y = y0 + th / 2; g.add(m); u.layers.push(m); u.n++; u.pop = 0.16;
 }
 function cupPop(g){ const u = g.userData, m = u.layers.pop(); if (m){ g.remove(m); m.geometry.dispose(); m.material.dispose(); u.n--; } }
 function cupFree(g){ if (!g) return; PCUPS.delete(g); if (g.parent) g.parent.remove(g); g.traverse(o => { if (o.isMesh){ o.geometry.dispose(); if (o.material !== mat('#cfd8de') && o.material !== mat('#bcd3de')) o.material.dispose(); } }); }
-function holdCup(actor, g){ if (g.parent) g.parent.remove(g); g.position.set(0, 0.62, 0.3); g.rotation.set(0, 0, 0); actor.root.add(g); }
+function holdCup(actor, g){ if (!g) return; if (g.parent) g.parent.remove(g); g.position.set(0, 0.62, 0.3); g.rotation.set(0, 0, 0); actor.root.add(g); }
 function onBar(g){ if (g.parent) g.parent.remove(g); g.position.set(wx(8), 0.92, wz(3) + 0.18); scene.add(g); }
 
 let pcStaff = null; // { cashier, waiter }
@@ -1401,7 +1461,7 @@ const pcIsOpen = () => !$('mk').classList.contains('hidden') || !$('ck').classLi
 function pcClose(){ $('mk').classList.add('hidden'); $('kp').classList.add('hidden'); $('ck').classList.add('hidden'); }
 // khách đổi món: quán luôn hỗ trợ — thu ngân đổi phiếu, pha chế bỏ món cũ, làm món mới
 async function pcSwapCashier(run){
-  const act = x => x && (x.state === 'queued' || x.state === 'making'), { cashier } = pcStaff, dead = () => RUN !== run || run.over;
+  const act = x => x && !x.served && (x.state === 'queued' || x.state === 'making'), { cashier } = pcStaff, dead = () => RUN !== run || run.over;
   const o = act(run.swapO) ? run.swapO : run.qs.find(act); run.swapO = null; if (!o) return;
   const pool = (run.ch.id === 'final' ? PC.dishes : run.ch.dishes || PC.dishes).filter(d => d !== o.dish);
   const nd = pick(pool.length ? pool : PC.dishes.filter(d => d !== o.dish));
@@ -1409,7 +1469,7 @@ async function pcSwapCashier(run){
   await wait(1600); if (dead()) return;
   pcSay(cashier, 'Dạ được ạ! Em báo pha chế liền 😊', 1600); await wait(800); if (dead()) return;
   await walk(cashier, PASS); if (dead()) return;
-  if (o.state === 'queued' || o.state === 'making'){
+  if (!o.served && (o.state === 'queued' || o.state === 'making')){
     cashier.face(new THREE.Vector3(wx(10), 0, wz(3))); pcSay(cashier, '🔄 Phiếu #' + o.no + ' đổi sang ' + nd.name + ' ạ!', 2400); SFX.bell();
     run.swapPending = { o, dish:nd }; await wait(700); if (dead()) return;
   }
@@ -1417,12 +1477,12 @@ async function pcSwapCashier(run){
 }
 function pcSwapAsk(run){
   const { o, dish } = run.swapPending; run.swapPending = null;
-  if (o.state !== 'queued' && o.state !== 'making') return;
+  if (o.served || (o.state !== 'queued' && o.state !== 'making')) return;
   const wasOpen = pcIsOpen(); pcClose(); camFocus = null;
   const right = 'Dạ được! Bỏ món cũ, làm ngay ' + dish.name + ' cho khách';
   const opts = shuffle([right, 'Em lỡ làm rồi, khách dùng tạm món cũ nha', 'Khách tự ra quầy hủy món rồi gọi lại từ đầu']);
   const apply = () => {
-    if (RUN !== run) return; closeDialog(); o.dish = dish; o.swapped = true;
+    if (RUN !== run) return; closeDialog(); if (o.served) return; o.dish = dish; o.swapped = true;
     if (run.cur === o){ o.added = []; o.vessel = ''; cupFree(o.cup); o.cup = null; o.seenRecipe = false; o.t0 = performance.now(); }
     pcTickets(); if (wasOpen && run.cur) pcOpen();
   };
@@ -1556,7 +1616,7 @@ function pcServe(){
     if (first){ run.ok++; run.streak++; run.best = Math.max(run.best, run.streak); }
     const bonus = exam ? Math.round(Math.max(0, 1 - sec / kpi) * 60) : 0;
     const gain = first ? Math.round((late ? 60 : 100 + bonus) * (1 + Math.min(run.streak - 1, 10) * 0.1)) : 20;
-    run.score += gain; SFX.ok(); setTimeout(SFX.coin, 150); vibrate(20); player.cheer = 0.8;
+    run.score += gain; SFX.ok(); setTimeout(SFX.coin, 150); vibrate(20); player.cheer = 0.8; burst(new THREE.Vector3(wx(8), 1.3, wz(3) + 0.2), 26);
     const sc = player.root.position.clone().setY(1.6).project(camera); popAt((sc.x + 1) / 2 * innerWidth, (1 - sc.y) / 2 * innerHeight, '+' + gain);
     msg = '<b>' + (late ? '✅ Đúng SOP nhưng trễ KPI (' + Math.round(sec) + 's / ' + kpi + 's)' : pick(['Chuẩn công thức! 💯', 'Đúng SOP luôn! 🍧', 'Ngon lành! ✨'])) + '  +' + gain + '</b>\n' +
           g.lines.map(l => '✅ ' + l.text).slice(0, 6).join('\n') + '\n👉 Cầm món ra <b>khu ra món</b>, đưa cho bạn <b>Phục vụ</b> nha!';
@@ -1669,7 +1729,7 @@ async function pcDone(run, o, remade){
   else holdCup(o.cust, o.cup);
   if (o.kemBad){ o.cust.emote('😕', 1800); setTimeout(() => { if (RUN === run) pcSay(o.cust, o.kemBad, 2200); }, 1200); }
   else if (o.m2){ run.angry = (run.angry || 0) + 1; o.cust.emote('😕', 1600); pcSay(o.cust, 'Hơi lâu nha em…', 1500); }
-  else if (!remade && o.tries === 1){ run.happy = (run.happy || 0) + 1; o.cust.emote('😍', 1600); o.cust.cheer = 0.9; giveGift(o.cust, 'customer'); }
+  else if (!remade && o.tries === 1){ run.happy = (run.happy || 0) + 1; o.cust.emote('😍', 1600); o.cust.cheer = 0.9; giveGift(o.cust, 'customer'); burstAt(o.cust); }
   else o.cust.emote(remade ? '🙂' : '😊', 1400);
   setTimeout(() => { if (RUN === run) pcSay(w, o.where === 'in' ? 'Dạ ' + o.dish.name + ' của bàn ' + (o.seat ? o.seat.no : '') + ' đây ạ, chúc mình ngon miệng!' : 'Dạ ' + o.dish.name + ' mang về của mình đây ạ, cảm ơn mình đã ghé HAMICHEE!', 2200); }, o.m2 ? 900 : 0);
   w.goTo(WAIT_W); ok = true;
@@ -1882,7 +1942,7 @@ function loop(){
   const dt = Math.min(0.05, menuAcc); menuAcc = 0;
   readKeys();
   for (let i = actors.length - 1; i >= 0; i--){ if (actors[i].dead){ actors.splice(i, 1); continue; } actors[i].update(dt); }
-  updateFlyers(dt);
+  updateFlyers(dt); updParts(dt);
   if (marker.visible){ marker.scale.multiplyScalar(0.96); if (marker.scale.x < 0.5 || !player.path.length) marker.visible = false; }
   if (scene.userData.fish){ scene.userData.fish.rotation.y += dt * 0.6; }
   // nút Nói / Đi tới
@@ -1900,7 +1960,7 @@ function loop(){
   else if (!RUN && $('panel').classList.contains('hidden') === false){ introA += dt * 0.08; camTarget.lerp(new THREE.Vector3(Math.sin(introA) * 2.5, 0, -1.5), Math.min(1, dt * 2)); }
   else camTarget.lerp(player.root.position, Math.min(1, dt * 5));
   camPos.copy(camTarget).add(off); camera.position.lerp(camPos, Math.min(1, dt * 4)); camera.lookAt(camTarget.x, camTarget.y + 0.4, camTarget.z);
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); renderCupView(dt);
   requestAnimationFrame(loop);
 }
 camTarget.set(0, 0, -1.5); camera.position.copy(camTarget).add(camOffset());
