@@ -135,6 +135,11 @@
   .set small{ color:#5b6280; } .set .its{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; } .set .its span{ position:relative; font-size:26px; filter:grayscale(1); opacity:.3; } .set .its span.on{ filter:none; opacity:1; } .set .its span.half{ opacity:.55; }
   .set .its i{ position:absolute; right:-7px; bottom:-2px; font-size:10px; font-style:normal; font-weight:800; background:#00783E; color:#fff; border-radius:8px; padding:0 4px; }
   input.pin{ text-align:center; font-size:26px; letter-spacing:10px; }
+
+  .stages{ display:flex; gap:8px; justify-content:center; margin:6px 0 12px; } .stages span{ font-size:24px; opacity:.3; filter:grayscale(1); transition:transform .3s; }
+  .stages span.ok{ opacity:1; filter:none; } .stages span.cur{ opacity:1; filter:none; transform:scale(1.35); }
+  .shrow{ display:flex; justify-content:space-between; gap:8px; padding:7px 4px; border-bottom:1px dashed #d8dbe6; font-size:14px; } .shrow small{ color:#5b6280; }
+  .dept.shiftc{ background:linear-gradient(#fffaf0,#fff1cf); border-color:#e0a63a; }
   .note{ font-size:13px; color:#5b6280; margin-top:8px; line-height:1.4; }
   .x{ float:right; border:none; background:#eef1fb; border-radius:10px; width:36px; height:36px; font-size:18px; font-weight:900; }
 
@@ -948,6 +953,7 @@ function makeChange(){
 }
 function buildQuestions(dept, chId, mode){
   let pool;
+  if (chId === 'shift') return shiftStage().qs.map(q => q.t === 'change' ? Object.assign(makeChange(), { _ch:q._ch, _dept:q._dept }) : q);
   if (chId === 'review') return shuffle(bookList(dept.id).map(e => { const c = dept.chapters.find(c => c.id === e.ch), q = c && c.q.find(x => qKey(x) === e.key); return q && Object.assign({ _ch:c.id }, q); }).filter(Boolean)).slice(0, 10);
   if (chId === 'final'){
     pool = []; dept.chapters.forEach(c => c.q.forEach(q => pool.push(Object.assign({ _ch:c.id }, q))));
@@ -971,17 +977,18 @@ function startRun(deptId, chId, mode){
   wipe();
   const dept = DATA.depts.find(d => d.id === deptId);
   if (dept && dept.pc) return pcStart(dept, chId, mode);
-  const ch = chId === 'final' ? { id:'final', name:'Sát hạch cuối', emoji:'🏆', learn:[] } : chId === 'review' ? REVIEW_CH() : dept.chapters.find(c => c.id === chId);
+  const ch = chId === 'final' ? { id:'final', name:'Sát hạch cuối', emoji:'🏆', learn:[] } : chId === 'review' ? REVIEW_CH() : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:[] } : dept.chapters.find(c => c.id === chId);
   const qs = buildQuestions(dept, chId, mode);
   if (!qs.length){ toast('Sổ lỗi trống — giỏi quá! 🎉'); chapterMenu(deptId); return; }
   RUN = { dept, ch, mode, qs, n0:qs.length, i:0, ok:0, wrong:0, hearts:3, score:0, streak:0, best:0, mistakes:[], gifts:[], t0:Date.now(), leftTab:0, over:false };
   if (mode === 'thi' || chId === 'final') saveJSON('hmc_thi_live', { name:playerName(), dept:dept.name, part:ch.name, t0:RUN.t0, total:qs.length });
+  if (chId === 'shift') shiftHook(RUN);
   hidePanel(); renderBar();
   $('hud').classList.remove('hidden'); updateHud();
-  const st = ST[stationFor(dept, qs[0])];
+  const st = ST[stationFor(qs[0]._dept ? DATA.depts.find(d => d.id === qs[0]._dept) : dept, qs[0])];
   player.vel = null; player.path = []; player.root.position.set(wx(st.me[0]), 0, wz(st.me[1]));
   if (mode === 'hoc' && ch.learn && ch.learn.length) lesson(ch, nextQ);
-  else { toast((mode === 'hoc' ? '📖 Học: ' : chId === 'final' ? '🏆 Sát hạch: ' : '⏱️ Thi: ') + ch.name, 1400); const run = RUN; setTimeout(() => { if (RUN === run) nextQ(); }, 900); }
+  else { toast((mode === 'hoc' ? '📖 Học: ' : chId === 'final' ? '🏆 Sát hạch: ' : chId === 'shift' ? '🕐 ' : '⏱️ Thi: ') + ch.name, 1400); const run = RUN; setTimeout(() => { if (RUN === run) nextQ(); }, 900); }
 }
 function wipe(){ const f = $('fade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = '1'; f.classList.add('on'); void f.offsetWidth;
   setTimeout(() => { f.style.transition = 'opacity .5s ease'; f.style.opacity = '0'; }, 220); setTimeout(() => f.classList.remove('on'), 800); }
@@ -1007,7 +1014,7 @@ function nextQ(){
   if (!RUN || RUN.over) return;
   if (RUN.i >= RUN.qs.length || RUN.hearts <= 0){ finish(); return; }
   updateHud();
-  const q = RUN.qs[RUN.i], dept = RUN.dept, stKey = stationFor(dept, q), st = ST[stKey];
+  const q = RUN.qs[RUN.i], dept = RUN.dept, stKey = stationFor(q._dept ? DATA.depts.find(d => d.id === q._dept) : dept, q), st = ST[stKey];
   const who = q.who || '';
   let actor, kind, name, pk = 'che';
   if (!who || OBJ_RE.test(who)){ actor = trainer; kind = 'trainer'; name = 'Chị Chè'; }
@@ -1197,7 +1204,7 @@ function judge(ok, your, right){
     if (!q._again) RUN.mistakes.push({ q:q.q.replace(/\n/g, ' '), your:String(your || ''), right:String(right || ''), why:q.why || '', src:q.src || '' });
   }
   updateHud();
-  if (!q.change) bookMark(RUN.dept.id, qKey(q), ok, { ch:q._ch, q:String(q.q).replace(/\n/g, ' ').slice(0, 160), right:String(right || '').slice(0, 200), why:q.why || '' });
+  if (!q.change) bookMark(q._dept || RUN.dept.id, qKey(q), ok, { ch:q._ch, q:String(q.q).replace(/\n/g, ' ').slice(0, 160), right:String(right || '').slice(0, 200), why:q.why || '' });
   const why = q.why ? '\n' + q.why + (q.src ? '  (SOP: ' + q.src + ')' : '') : '';
   let msg;
   if (ok) msg = '<b>' + (q._again ? 'Sửa được lỗi rồi! 💪' : pick(PRAISE)) + '  +' + gain + '</b>' + (exam ? '' : why);
@@ -1219,7 +1226,7 @@ function leaveNPC(){
 
 function updateHud(){
   if (!RUN) return; const exam = isExam();
-  $('hearts').textContent = exam ? '❤️'.repeat(Math.max(0, RUN.hearts)) + '🤍'.repeat(3 - Math.max(0, RUN.hearts)) : '📖 Học';
+  $('hearts').textContent = exam ? '❤️'.repeat(Math.max(0, RUN.hearts)) + '🤍'.repeat(Math.max(0, (RUN.hmax || 3) - Math.max(0, RUN.hearts))) : '📖 Học';
   $('prog').textContent = (RUN.ch.emoji || '') + ' ' + (innerWidth < 520 ? '' : RUN.ch.name + ' · ') + Math.min(RUN.i + 1, RUN.qs.length) + '/' + RUN.qs.length;
   $('score').textContent = '🪙 ' + RUN.score + (RUN.gifts.length ? '  🎁 ' + RUN.gifts.length : '');
   const c = $('combo'); if (RUN.streak >= 2){ c.textContent = '🔥 Combo x' + RUN.streak; c.classList.remove('hidden'); } else c.classList.add('hidden');
@@ -1228,6 +1235,7 @@ function updateHud(){
 function finish(){
   try { localStorage.removeItem('hmc_thi_live'); } catch(e){}
   if (!RUN || RUN.over) return; RUN.over = true; stopTimer(); closeDialog(); camFocus = null; if (RUN.pc){ pcClose(); $('tbar').classList.add('hidden'); }
+  if (RUN.shift) return shiftStageDone(RUN);
   const r = RUN, total = r.qs.length, n0 = r.n0 || total, exam = isExam(), done = r.i >= total;
   let stars, pass;
   if (exam){ pass = done && r.hearts > 0 && r.ok / total >= (r.ch.id === 'final' ? (r.pc ? 0.85 : 0.9) : 0.8); stars = pass ? Math.max(1, 3 - r.wrong) : 0; }
@@ -1527,6 +1535,8 @@ let PCT = null; // đồng hồ KPI / khách tới giờ cao điểm
 function pcOrders(dept, chId, mode){
   let pool, n;
   if (chId === 'final'){ pool = PC.dishes; n = 8; }
+  else if (chId === 'shift'){ const sp = shiftStage().pc, L = shuffle(PC.dishes.slice()).slice(0, sp.n).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 }));
+    if (sp.out && L[1]){ const X = outIng(L[1].dish); if (X) L[1].outOf = X; } return L; }
   else if (chId === 'review'){ const ks = new Set(bookList(dept.id).map(e => e.key)); return shuffle(PC.dishes.filter(d => ks.has('dish:' + d.name))).slice(0, 6).map((dish, k) => ({ dish, where:Math.random() < 0.5 ? 'in' : 'out', no:k + 1, tries:0 })); }
   else { pool = dept.chapters.find(c => c.id === chId).dishes; n = mode === 'hoc' ? Math.min(6, pool.length) : 6; }
   let list = [];
@@ -1536,12 +1546,13 @@ function pcOrders(dept, chId, mode){
 }
 function pcStart(dept, chId, mode){
   if (!PC){ toast('Chưa tải được công thức — mở mạng rồi thử lại nha'); return; }
-  const ch = chId === 'final' ? { id:'final', name:'Giờ cao điểm', emoji:'🔥', learn:PC_LEARN } : chId === 'review' ? REVIEW_CH(PC_LEARN) : dept.chapters.find(c => c.id === chId);
+  const ch = chId === 'final' ? { id:'final', name:'Giờ cao điểm', emoji:'🔥', learn:PC_LEARN } : chId === 'review' ? REVIEW_CH(PC_LEARN) : chId === 'shift' ? { id:'shift', name:shiftStage().name, emoji:shiftStage().emoji, learn:PC_LEARN, dishes:PC.dishes } : dept.chapters.find(c => c.id === chId);
   if (!ch){ chapterMenu('pc'); return; }
   const qs = pcOrders(dept, chId, mode);
   if (!qs.length){ toast('Sổ lỗi trống — giỏi quá! 🎉'); chapterMenu(dept.id); return; }
   RUN = { pc:true, dept, ch, mode, qs, i:0, ok:0, wrong:0, hearts:3, score:0, streak:0, best:0, mistakes:[], gifts:[], results:[], t0:Date.now(), leftTab:0, over:false,
-          spawned:0, tickets:[], cq:[], cur:null, hold:null, wq:Promise.resolve(), seatsUsed:{}, rush:chId === 'final', nextAt:0 };
+          spawned:0, tickets:[], cq:[], cur:null, hold:null, wq:Promise.resolve(), seatsUsed:{}, rush:chId === 'final' || (chId === 'shift' && !!shiftStage().pc.rush), nextAt:0 };
+  if (chId === 'shift') shiftHook(RUN);
   if (mode === 'thi' || chId === 'final') saveJSON('hmc_thi_live', { name:playerName(), dept:dept.name, part:ch.name, t0:RUN.t0, total:qs.length });
   hidePanel(); renderBar(); $('hud').classList.remove('hidden'); updateHud();
   pcSetup();
@@ -1549,7 +1560,7 @@ function pcStart(dept, chId, mode){
   const go = () => { if (RUN !== run) return; if (run.rush){ pcSpawn(); run.nextAt = performance.now() + 9000; } else pcSpawn(); };
   clearInterval(PCT); PCT = setInterval(() => pcTick(run), 250);
   if (mode === 'hoc' && chId !== 'final' && chId !== 'review') lesson(ch, go);
-  else { toast((chId === 'final' ? '🔥 Giờ cao điểm: ' : chId === 'review' ? '📕 ' : '⏱️ Thi: ') + ch.name, 1400); setTimeout(go, 900); }
+  else { toast((chId === 'final' ? '🔥 Giờ cao điểm: ' : chId === 'review' ? '📕 ' : chId === 'shift' ? '🕐 ' : '⏱️ Thi: ') + ch.name, 1400); setTimeout(go, 900); }
 }
 function pcSpawn(){
   const run = RUN; if (!run || run.over || run.spawned >= run.qs.length) return;
@@ -1582,7 +1593,7 @@ async function pcCashierLoop(run){
     await walk(cashier, PASS); if (dead()) return;
     cashier.face(new THREE.Vector3(wx(10), 0, wz(3)));
     o.state = 'queued'; o.tq = performance.now(); run.tickets.push(o); pcTickets(); SFX.bell();
-    if (!run.swapPlanned && o.no === Math.min(3, run.qs.length) && (run.mode === 'hoc' || Math.random() < 0.6)){ run.swapPlanned = true; run.swapO = o; run.swapAt = performance.now() + 1500; }
+    if (!run.swapPlanned && !run.noSwap && o.no === Math.min(3, run.qs.length) && (run.mode === 'hoc' || run.forceSwap || Math.random() < 0.6)){ run.swapPlanned = true; run.swapO = o; run.swapAt = performance.now() + 1500; }
     pcSay(cashier, '🧾 Phiếu #' + o.no + ': ' + o.dish.name + (o.where === 'in' ? ' (tại chỗ)' : ' (mang về)'), 2200);
     if (run.mode === 'hoc' && run.tickets.length === 1 && !run.hold && !run.cur) toast('🧾 Có phiếu mới! Ra quầy pha chế làm món', 1800);
     await wait(700); if (dead()) return;
@@ -1686,6 +1697,115 @@ function pcChoices(name, html, opts, cb){
     [...$('choices').querySelectorAll('button')].forEach(b => b.onclick = e => { e.stopPropagation(); $('choices').innerHTML = ''; cb(+b.dataset.i); });
   });
 }
+
+/* =====================================================================
+   CA LÀM TRỌN VẸN — 7 chặng nối 4 bộ phận, tim dùng chung (Sơn duyệt 10/12)
+   ===================================================================== */
+let SHIFT = null;
+const SHIFT_HEARTS = 5;
+function shiftOpen(){ return DEBUG || DATA.depts.filter(d => (prog()[d.id] || {}).final).length >= 2; }
+function buildShift(){
+  const used = new Set();
+  const Q = (d, c, re) => { const dept = DATA.depts.find(x => x.id === d), ch = dept && dept.chapters.find(x => x.id === c); if (!ch) return null;
+    const list = ch.q.filter(q => !used.has(q));
+    let q = re === 'change' ? list.find(q => q.t === 'change') : re ? list.find(q => re.test(q.q || '')) : null;
+    if (!q) q = pick(list.filter(q => q.t !== 'change' && q.t !== 'order')) || list[0];
+    if (!q) return null; used.add(q); return Object.assign({ _ch:c, _dept:d }, q); };
+  const S = (name, role, emoji, dept, qs) => ({ name, role, emoji, dept, qs:qs.filter(Boolean) });
+  return [
+    S('Nhận ca', 'Ca trưởng', '🗝️', 'ct', [Q('ct', 'giaoca', /đếm thấy thiếu/), Q('ct', 'giaoca', /4 mắt/), Q('tn', 'moca', /Tiền két chuẩn/)]),
+    S('Đón khách', 'Phục vụ', '🙋', 'pv', [Q('pv', 'donkhach', /bước qua cửa/), Q('pv', 'donkhach', null)]),
+    S('Order & thu tiền', 'Thu ngân', '💵', 'tn', [Q('tn', 'quay', /ĐẦU TIÊN/), Q('tn', 'quay', null), Q('tn', 'quay', 'change')]),
+    { name:'Làm món', role:'Pha chế', emoji:'🧋', dept:'pc', pc:{ n:2 } },
+    { name:'Giờ đông', role:'Pha chế', emoji:'🔥', dept:'pc', pc:{ n:4, rush:true, swap:true, out:true } },
+    S('Khiếu nại', 'Ca trưởng', '😡', 'ct', [Q('ct', 'khieunai', /con kiến trong ly/), Q('ct', 'khieunai', null)]),
+    S('Đóng ca', 'Ca trưởng', '🌙', 'ct', [Q('tn', 'ketca', /Đếm tiền két cuối ca/), Q('ct', 'tien', /chốt tiền cuối ngày/), Q('pv', 'dongca', null)])
+  ];
+}
+const shiftStage = () => SHIFT && SHIFT.stages[SHIFT.k];
+function shiftHook(run){ const st = shiftStage(); run.shift = true; SHIFT.started = true; run.hearts = SHIFT.hearts; run.hmax = SHIFT_HEARTS;
+  if (st && st.pc){ run.noSwap = !st.pc.swap; run.forceSwap = !!st.pc.swap; } }
+function shiftStart(){
+  if (!PC){ toast('Cần tải công thức Pha chế trước — mở mạng rồi thử lại nha', 2400); return; }
+  SHIFT = { k:0, hearts:SHIFT_HEARTS, res:[], mistakes:[], gifts:[], newSets:[], score:0, best:0, leftTab:0, t0:Date.now(), stages:buildShift() };
+  shiftIntro();
+}
+function shiftIntro(){
+  const S = SHIFT, st = shiftStage(); if (!st) return;
+  showPanel(`<h2 class="ttl">🕐 Ca làm trọn vẹn</h2><p class="sub">Chặng <b>${S.k + 1}/${S.stages.length}</b> · tim dùng chung cả ca: ${'❤️'.repeat(Math.max(0, S.hearts))}</p>
+    <div class="stages">${S.stages.map((x, i) => `<span class="${i < S.k ? 'ok' : i === S.k ? 'cur' : ''}" title="${esc(x.name)}">${x.emoji}</span>`).join('')}</div>
+    <div class="chap"><div class="hd"><span class="e">${st.emoji}</span><span><b>${esc(st.name)}</b><small>Vai: <span style="font-weight:800;color:#00542b">${esc(st.role)}</span> · ${st.pc ? st.pc.n + ' món' + (st.pc.rush ? ', khách tới liên tục, có sự cố' : '') : st.qs.length + ' tình huống'}</small></span></div></div>
+    <button class="btn y" id="sh-go">Bắt đầu chặng ▶</button><button class="btn w" id="sh-quit">🚪 Bỏ ca</button>`);
+  $('sh-go').onclick = () => { if (SHIFT !== S) return; startRun(st.dept, 'shift', 'thi'); };
+  $('sh-quit').onclick = () => shiftEnd(true);
+}
+function shiftStageDone(r){
+  const S = SHIFT, st = shiftStage(); if (!S || !st) return;
+  S.res.push({ ok:r.ok, total:r.qs.length });
+  S.hearts = r.hearts; S.score += r.score; S.best = Math.max(S.best, r.best); S.leftTab += r.leftTab || 0;
+  S.gifts.push(...r.gifts); S.newSets.push(...(r.newSets || []));
+  r.mistakes.forEach(m => S.mistakes.push(Object.assign({ stage:st.name }, m)));
+  S.k++;
+  const end = S.hearts <= 0 || S.k >= S.stages.length;
+  if (!end){ SFX.ok(); toast('✅ Xong chặng ' + st.name + ': ' + r.ok + '/' + r.qs.length, 1800); }
+  setTimeout(() => { if (SHIFT !== S) return; cleanupRun(); end ? shiftEnd(false) : shiftIntro(); }, 900);
+}
+function shiftEnd(quit){
+  const S = SHIFT; if (!S) return; SHIFT = null; camFocus = null;
+  const total = S.stages.reduce((n, st) => n + (st.pc ? st.pc.n : st.qs.length), 0), ok = S.res.reduce((n, x) => n + x.ok, 0);
+  const done = S.k >= S.stages.length && S.hearts > 0, pass = !quit && done && ok / total >= 0.8;
+  const p = prog(), sh = p._shift || (p._shift = { n:0 }); sh.n++;
+  if (pass){ sh.pass = new Date().toLocaleDateString('vi-VN'); sh.best = Math.max(sh.best || 0, ok); }
+  const rr = { score:S.score, ok, wrong:S.mistakes.length, qs:{ length:total }, i:done ? total : 0, best:S.best, gifts:S.gifts, ch:{ id:'shift', name:'Ca làm trọn vẹn' }, pc:false, newSets:S.newSets };
+  if (!quit) rr.meta = afterRun(p, rr, pass, true);
+  saveProg(p);
+  const name = playerName();
+  if (name && S.started){
+    outboxAdd({ action:'exam', name, dept:'Ca làm trọn vẹn', part:'Ca làm 7 chặng', mode:'Ca làm' + (quit ? ' (bỏ dở)' : ''), score:S.score, correct:ok, total, answered:ok + S.mistakes.length,
+      pass, stars:pass ? Math.max(1, 3 - S.mistakes.length) : 0, leftTab:S.leftTab, sec:Math.round((Date.now() - S.t0) / 1000),
+      mistakes:S.mistakes.map(m => m.stage + ': ' + String(m.q).slice(0, 60) + ' → ' + String(m.your).slice(0, 40)).join(' | ').slice(0, 900),
+      app:appName(), id:'ca' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at:Date.now() });
+    flushOutbox();
+  }
+  if (quit){ deptMenu(); toast(S.started ? 'Đã bỏ ca — kết quả bỏ dở được gửi quản lý' : 'Đã bỏ ca', 2200); return; }
+  if (pass){ SFX.win(); confetti(); player.cheer = 2.5; } else SFX.lose();
+  const rows = S.stages.map((st, i) => { const x = S.res[i];
+    return `<div class="shrow"><span>${st.emoji} <b>${esc(st.name)}</b> <small>· ${esc(st.role)}</small></span><span>${x ? (x.ok === x.total ? '✅ ' : '⚠️ ') + x.ok + '/' + x.total : '— chưa tới'}</span></div>`; }).join('');
+  const mist = S.mistakes.map(m => `<div class="mist"><b>${esc(m.stage)}</b> · ${esc(m.q)}<br><span class="w">Em chọn: ${esc(m.your)}</span><br><span class="r">✔ ${esc(m.right)}</span>${m.why ? '<br>' + esc(m.why) : ''}</div>`).join('');
+  showPanel(`<div style="text-align:center"><h2 class="ttl">🕐 Ca làm trọn vẹn</h2><div class="stamp ${pass ? 'pass' : 'fail'}">${pass ? 'ĐẠT' : 'CHƯA ĐẠT'}</div></div>
+    ${pass ? `<div class="cert">🏅<div class="b">Ca làm trọn vẹn</div><div class="n">${esc(name)}</div><div>đã làm trọn 1 ca qua 4 bộ phận<br>${new Date().toLocaleDateString('vi-VN')} · ${ok}/${total} đúng</div></div><div class="note">📸 Chụp màn hình này gửi quản lý nha!</div>` : ''}
+    <div class="stat"><div><b>${ok}/${total}</b>Đúng</div><div><b>🪙 ${S.score}</b>Điểm</div><div><b>${S.hearts > 0 ? '❤️×' + S.hearts : '💔'}</b>Tim còn</div></div>
+    ${metaBlock(rr)}
+    <h3 style="margin:12px 0 4px">Từng chặng</h3>${rows}
+    ${!pass ? `<p class="sub">${S.hearts <= 0 ? 'Hết tim giữa ca rồi. ' : ''}Cần đúng từ 80% và còn tim để đạt. Xem lại phần dưới rồi làm ca mới nha — mỗi ca là bộ tình huống khác.</p>` : ''}
+    ${mist ? '<h3 style="margin:12px 0 4px">Việc cần nhớ</h3>' + mist : '<p class="sub">Không sai việc nào. Xuất sắc! 💯</p>'}
+    <button class="btn y" id="r-again">🔁 Làm ca mới</button><button class="btn w" id="r-menu">‹ Về chọn bộ phận</button>`);
+  $('r-again').onclick = shiftStart; $('r-menu').onclick = deptMenu;
+}
+// sự cố hết topping (chặng Giờ đông)
+function outIng(dish){ const c = dish.items.filter(it => it.ing && !it.only && !/nước|đá|cốt dừa|sữa|syrup|đường|trà|kem|sốt/i.test(it.ing)); return c.length ? pick(c).ing : null; }
+function altDish(dish, X){ const head = dish.name.split(' ')[0], ok = d => d !== dish && !d.items.some(it => it.ing === X);
+  return pick(PC.dishes.filter(d => ok(d) && d.name.split(' ')[0] === head)) || pick(PC.dishes.filter(ok)) || dish; }
+function pcOutAsk(run, o){
+  o.outAsked = true; const X = o.outOf, nd = altDish(o.dish, X); camFocus = null;
+  const right = 'Báo thu ngân ngay để hỏi khách đổi món, gợi ý món tương tự';
+  const opts = shuffle([right, 'Lấy topping khác bỏ thay vào cho đủ ly', 'Cứ làm thiếu ' + X + ', khách không để ý đâu']);
+  const apply = () => {
+    if (RUN !== run) return; closeDialog(); if (o.served) return;
+    const cashier = pcStaff && pcStaff.cashier; if (cashier) pcSay(cashier, 'Dạ ' + (o.seat ? 'bàn ' + o.seat.no : 'mình') + ' ơi, món ' + o.dish.name + ' vừa hết ' + X + ', mình đổi sang ' + nd.name + ' được không ạ? 🙏', 2800);
+    setTimeout(() => { if (RUN === run && o.cust && !o.cust.dead) pcSay(o.cust, 'Ừ được em 👍', 1500); }, 1500);
+    o.dish = nd; o.swapped = true; o.t0 = performance.now(); pcTickets();
+    setTimeout(() => { if (RUN === run && run.cur === o && !inDialog() && !pcIsOpen()) pcOpen(); }, 1700);
+  };
+  FACE = null;
+  pcChoices('⚠️ Hết ' + X + '!', 'Phiếu #' + o.no + ' · ' + o.dish.name + ' cần ' + X + ' mà hũ đã hết sạch. Em làm sao?', opts, i => {
+    if (RUN !== run) return;
+    if (opts[i] === right){ run.outOk = true; run.score += 20; updateHud(); SFX.ok(); toast('👍 Đúng! Không tự ý thay hay bớt topping — hỏi ý khách qua thu ngân', 2400); apply(); return; }
+    SFX.bad(); run.streak = 0;
+    run.mistakes.push({ q:'Hết ' + X + ' khi làm phiếu #' + o.no, your:opts[i], right, why:'Không tự ý thay hoặc bớt topping. Báo thu ngân để hỏi khách đổi món, gợi ý món tương tự.' });
+    FACE = 'che'; dialog('Chị Chè nhắc', '❌ Không tự ý thay hay bớt topping nha em! <b>Báo thu ngân</b> để hỏi khách đổi món, gợi ý món tương tự.', null, apply);
+  });
+}
 function pcOpen(pickIdx){
   const run = RUN; if (!run || run.hold || inDialog()) return;
   if (false){
@@ -1697,6 +1817,7 @@ function pcOpen(pickIdx){
   }
   if (!run.cur){ const o = run.tickets.shift(); if (!o) return; pcTickets(); run.cur = o; o.state = 'making'; o.added = []; o.vessel = ''; o.tries = o.tries || 0;
     if (!o.t0) o.t0 = isExam() ? o.tq : performance.now(); }
+  if (run.cur.outOf && !run.cur.outAsked){ pcOutAsk(run, run.cur); return; }
   const o = run.cur;
   player.path = []; player.vel = null; player.root.position.set(wx(8), 0, wz(4)); player.face(new THREE.Vector3(wx(8), 0, wz(2)));
   if (!o.cup){ o.cup = makeCup(o.vessel || 'Ly 500ml'); o.cup.visible = !!o.vessel; onBar(o.cup); }
@@ -2008,9 +2129,11 @@ function deptMenu(){
   showPanel(`<h2 class="ttl">Chọn bộ phận</h2><p class="sub">Chào <b>${esc(playerName())}</b>! Mỗi bộ phận có nhiều màn. <b>Học</b> trước (được giải thích), đạt 2★ thì mở <b>Thi</b> (có giờ, 3 tim). Qua hết các màn Thi thì mở <b>Sát hạch</b> lấy huy hiệu.</p>
     ${meCard()}
     ${cards}
+    ${(() => { const sh = prog()._shift || {}, op = shiftOpen(); return `<button class="dept shiftc" id="shift-go"><span class="e" style="background:#ffcc4e44">🕐</span><span><b>Ca làm trọn vẹn</b><small>7 chặng nối 4 bộ phận: nhận ca → đón khách → order → pha chế → giờ đông → khiếu nại → đóng ca. Khoảng 10 phút, ${SHIFT_HEARTS} tim dùng chung.</small></span><span class="pr">${sh.pass ? '🏅 Đã đạt' : op ? '▶ Vào ca' : '🔒 Qua 2 Sát hạch'}</span></button>`; })()}
     ${PC ? '' : `<button class="dept" id="pc-load"><span class="e" style="background:#0b8f8a22">🧋</span><span><b>Pha chế</b><small>Cần mạng để tải công thức lần đầu — bấm để thử lại</small></span><span class="pr">⏳</span></button>`}`);
   if ($('pc-load')) $('pc-load').onclick = () => { toast('Đang tải công thức…'); call({ action:'recipes' }).then(res => { if (res && res.ok && Array.isArray(res.rows) && res.rows.length > 1){ saveJSON(PC_ROWS, res.rows); if (!RUN) pcLoad(res.rows); } if (RUN || !$('pc-load')) return; if (PC) deptMenu(); else toast('Chưa tải được — kiểm tra mạng nha'); }); };
   [...document.querySelectorAll('.dept[data-d]')].forEach(b => b.onclick = () => chapterMenu(b.dataset.d));
+  $('shift-go').onclick = () => { if (!shiftOpen()){ SFX.bad(); toast('Qua Sát hạch của ít nhất 2 bộ phận để mở Ca làm nha', 2400); return; } shiftStart(); };
 }
 function chapterMenu(deptId){
   const d = DATA.depts.find(x => x.id === deptId), p = prog(), fin = (p[d.id] || {}).final, fo = finalOpen(d);
@@ -2070,7 +2193,7 @@ function quitRun(){
   showPanel(`<h2 class="ttl">🚪 ${isExam() ? 'Thoát bài thi?' : 'Thoát màn học?'}</h2><p class="sub">${isExam() ? 'Lần này sẽ tính là <b>bỏ dở</b> và vẫn gửi cho quản lý.' : 'Tiến độ màn này sẽ không được tính.'}</p>
     <button class="btn" id="q-stay">▶ Chơi tiếp</button><button class="btn w" id="q-out">🚪 Thoát</button>`);
   $('q-stay').onclick = hidePanel;
-  $('q-out').onclick = () => { if (RUN !== run) return hidePanel(); if (!run.over && isExam()) sendResult(run, 0, false, true); const d = run.dept.id; cleanupRun(); chapterMenu(d); };
+  $('q-out').onclick = () => { if (RUN !== run) return hidePanel(); if (run.shift){ cleanupRun(); shiftEnd(true); return; } if (!run.over && isExam()) sendResult(run, 0, false, true); const d = run.dept.id; cleanupRun(); chapterMenu(d); };
 }
 function badgeScreen(){
   const p = prog();
