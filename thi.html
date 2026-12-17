@@ -1882,7 +1882,7 @@ function pcOpen(pickIdx){
   camFocus = { root:{ position:new THREE.Vector3(wx(8), 0, wz(3.2)) } };
   MK.tab = MK.tab || CAT_ORDER[0];
   $('mk-ticket').innerHTML = `<b>🧾 Phiếu #${o.no}</b> · ${esc(o.dish.name)}<br><span class="w ${o.where}">${o.where === 'in' ? '🍽️ ĂN TẠI CHỖ' + (o.seat ? ' · Bàn ' + o.seat.no : '') : '🛍️ MANG VỀ'}</span>${run.tickets.length ? ' <small>· còn ' + run.tickets.length + ' phiếu chờ</small>' : ''}${o.swapped ? ' <small>🔄 đã đổi món</small>' : ''} <span id="mk-kpi"></span>`;
-  $('mk-recipe').classList.toggle('hidden', isExam()); $('mk-rc').classList.add('hidden');
+  $('mk-recipe').classList.toggle('hidden', !!isExam()); $('mk-rc').classList.add('hidden');
   if (!isExam() && !o.seenRecipe){ o.seenRecipe = true; pcRecipe(true); }
   pcRender(); $('mk').classList.remove('hidden');
 }
@@ -2330,7 +2330,7 @@ function loop(){
   else if (RUN && NPC && NPC.state === 'wait' && !inDialog()){
     const near = nearNPC();
     $('talk').classList.toggle('hidden', !near);
-    const g = $('goto'); g.classList.toggle('hidden', near || NPC.autoTalk);
+    const g = $('goto'); g.classList.toggle('hidden', !!(near || NPC.autoTalk));
     const txt = '👉 Có người chờ ở ' + NPC.st.label + ' · bấm để tới'; if (g.textContent !== txt) g.textContent = txt;
   } else { $('talk').classList.add('hidden'); $('goto').classList.add('hidden'); }
   // camera
